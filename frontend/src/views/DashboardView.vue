@@ -7,13 +7,33 @@ import { api } from '../api'
 const authStore = useAuthStore()
 const router = useRouter()
 
-const roleLabels = {
-  admin: 'ผู้ดูแลระบบ (Admin)',
-  user1: 'เจ้าหน้าที่ปฏิบัติการ (Officer)',
-  user2: 'พนักงานทั่วไป (Staff)'
+const roleConfig = {
+  admin: {
+    title: 'ศูนย์ควบคุมผู้ดูแลระบบ (Admin)',
+    subtitle: 'จัดการงานและตรวจสอบข้อมูลของทุกคนในระบบ',
+    badge: 'ผู้ดูแลระบบ (Admin)',
+    headerClass: 'role-admin',
+    badgeClass: 'badge-admin'
+  },
+  user1: {
+    title: 'หน้าจัดการงาน (Officer)',
+    subtitle: 'สร้าง แก้ไข และลบรายการงานในความรับผิดชอบของคุณ',
+    badge: 'เจ้าหน้าที่ปฏิบัติการ (Officer)',
+    headerClass: 'role-user1',
+    badgeClass: 'badge-user1'
+  },
+  user2: {
+    title: 'หน้าติดตามงาน (Staff)',
+    subtitle: 'ดูงานทั้งหมดและอัปเดตข้อมูลของคุณ (ไม่มีสิทธิ์ลบ)',
+    badge: 'พนักงานทั่วไป (Staff)',
+    headerClass: 'role-user2',
+    badgeClass: 'badge-user2'
+  }
 }
 
 const profile = ref(null)
+const currentRole = computed(() => profile.value?.role || authStore.userRole)
+const activeConfig = computed(() => roleConfig[currentRole.value] || roleConfig.user1)
 const categories = ref([])
 const items = ref([])
 const msg = ref({ error: '', ok: '' })
@@ -32,6 +52,11 @@ const fileInput = ref(null)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(items.value.length / pageSize)))
 const pagedItems = computed(() => items.value.slice((page.value - 1) * pageSize, page.value * pageSize))
+const stats = computed(() => {
+  const total = items.value.length
+  const completed = items.value.filter((item) => Boolean(item.completed)).length
+  return { total, completed, pending: total - completed }
+})
 
 function notify(okText) {
   msg.value = { error: '', ok: okText }
@@ -126,15 +151,37 @@ function handleLogout() {
 <template>
   <div class="container">
     <!-- แถบผู้ใช้ด้านบน -->
-    <div class="card row between">
+    <div class="card row between" :class="activeConfig.headerClass">
       <div>
-        <h2 style="margin: 0 0 4px 0">ระบบจัดการข้อมูล (Dashboard)</h2>
+        <h2 style="margin: 0 0 4px 0">{{ activeConfig.title }}</h2>
+        <div style="font-size: 13px; opacity: 0.85; margin-bottom: 6px">{{ activeConfig.subtitle }}</div>
         <div v-if="profile" style="font-size: 14px">
           ผู้ใช้: <strong>{{ profile.username }}</strong> |
-          สิทธิ์: <span class="badge">{{ roleLabels[profile.role] || profile.role.toUpperCase() }}</span>
+          สิทธิ์: <span class="badge" :class="activeConfig.badgeClass">{{ activeConfig.badge }}</span>
         </div>
       </div>
       <button class="btn btn-red" @click="handleLogout">ออกจากระบบ (Logout)</button>
+    </div>
+
+    <!-- สรุปภาพรวมเฉพาะ Admin -->
+    <div v-if="currentRole === 'admin'" class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">งานทั้งหมดในระบบ</div>
+        <div class="stat-value">{{ stats.total }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">เสร็จสิ้นแล้ว</div>
+        <div class="stat-value" style="color: #198754">{{ stats.completed }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">รอดำเนินการ</div>
+        <div class="stat-value" style="color: #d97706">{{ stats.pending }}</div>
+      </div>
+    </div>
+
+    <!-- แถบแจ้งสิทธิ์เฉพาะ Staff -->
+    <div v-if="currentRole === 'user2'" class="role-notice">
+      สิทธิ์พนักงานทั่วไป สามารถดูรายการงานทั้งหมด เพิ่มงาน และแก้ไขงานของตนเองได้ แต่ไม่สามารถลบรายการได้
     </div>
 
     <div v-if="msg.ok" class="alert alert-ok">{{ msg.ok }}</div>
@@ -227,7 +274,7 @@ function handleLogout() {
                 </td>
                 <td>{{ item.owner_name || '-' }}</td>
                 <td>
-                  <template v-if="profile?.role === 'admin' || item.user_id === profile?.id">
+                  <template v-if="profile?.role === 'admin' || item.user_id === (profile?.userId || profile?.id)">
                     <button class="btn btn-gray" style="margin-right: 4px" @click="startEdit(item)">แก้ไข</button>
                     <button v-if="profile?.role !== 'user2'" class="btn btn-red" @click="handleDelete(item)">ลบ</button>
                   </template>

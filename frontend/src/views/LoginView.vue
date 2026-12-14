@@ -23,7 +23,7 @@ async function handleLogin() {
   isLoading.value = true
   try {
     await authStore.login(username.value.trim(), password.value)
-    router.push(route.query.redirect || '/dashboard')
+    router.push(route.query.redirect || '/')
   } catch (err) {
     errorMessage.value = err.message
   } finally {

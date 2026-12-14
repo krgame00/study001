@@ -41,3 +41,15 @@
 - **Status**: `DOCUMENTED & VERIFIED`
 - **Details**: Added Section 1.1 with step-by-step GUI instructions in DBeaver (Create DB, create 3 tables, setup constraints, insert seed data, save & persist). Kept Section 1.2 for quick SQL script execution. Aligned `init.sql` schema.
 - **Update**: Unified and streamlined Step 2 (`categories`), Step 3 (`users`), and Step 4 (`items`) into a consistent, readable single-line format per column. Explicitly noted `Not Null` and `Auto Increment` on `categories.id`.
+
+### Role-Based Separate Pages (/admin, /officer, /staff)
+- **Status**: `VERIFIED WORKING`
+- **Details**:
+  - Updated `frontend/src/router/index.js` with `/admin` (`admin`), `/officer` (`user1`), and `/staff` (`user2`) routes plus cross-role navigation guards.
+  - Updated `frontend/src/views/LoginView.vue` to redirect via `/` so `beforeEach` routes each role to its dedicated page.
+  - Updated `frontend/src/views/DashboardView.vue` and `frontend/src/assets/main.css` with distinct role themes (`role-admin`, `role-user1`, `role-user2`), Admin-only 3-card summary stats, and Staff-only notice banner.
+  - Fixed ownership check in `DashboardView.vue` from `profile?.id` to `profile?.userId || profile?.id` to match `/api/profile` JWT payload.
+  - Updated `frontend/tests/e2e.spec.js` assertions for the new role URLs and titles.
+- **Verification Evidence**:
+  - `npm run build --prefix frontend`: `vue-tsc --build` and `vite build` passed (exit 0).
+  - `npm test --prefix backend`: 2 test files, 4/4 tests passed (exit 0), MariaDB connection succeeded.

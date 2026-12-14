@@ -10,8 +10,8 @@ test.describe('E2E Workflow Tests', () => {
     await page.locator('#password').fill(TEST_PASS);
     await page.locator('button[type="submit"]').click();
 
-    await expect(page).toHaveURL(/.*\/dashboard/);
-    await expect(page.getByText('ระบบจัดการข้อมูล (Dashboard)')).toBeVisible();
+    await expect(page).toHaveURL(/.*\/(admin|officer|staff)/);
+    await expect(page.getByRole('heading', { level: 2 })).toContainText(/ศูนย์ควบคุมผู้ดูแลระบบ|หน้าจัดการงาน|หน้าติดตามงาน/);
   });
 
   test('E2E-002: ผู้ใช้ส่งข้อมูลสำเร็จ', async ({ page }) => {
