@@ -90,3 +90,7 @@
 ### DBeaver Guide Enhancement (Foreign Keys, ER Diagram, DDL Export)
 - **Status**: `DOCUMENTED`
 - **Details**: Added Foreign Key binding steps (`items.user_id -> users.id`, `items.category_id -> categories.id`), ER Diagram verification (Step 6), and `Generate SQL -> DDL` export to `database/init.sql` (Step 7) in `GUIDE.md` Section 1.1.
+
+### Full GUIDE.md Synchronization
+- **Status**: `VERIFIED & DOCUMENTED`
+- **Details**: Synced `GUIDE.md` with all latest repository files including `backend/routes/auth.js` (`GET /api/users` + JSDoc), `backend/routes/items.js` (`POST /api/categories` + JSDoc), `frontend/src/api.js` (`STATUS_MESSAGES`), `frontend/src/router/index.js` (`/admin`, `/officer`, `/staff`, 404), `frontend/src/views/NotFoundView.vue`, `frontend/src/views/LoginView.vue`, `frontend/src/views/RegisterView.vue`, `frontend/src/views/DashboardView.vue` (Admin panel, quick filters, 1-click status toggle, collapsible create form), `frontend/index.html`, `frontend/src/assets/main.css`, `backend/tests/integration.test.js`, `frontend/tests/e2e.spec.js`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.yaml`, `.gitlab-ci.yml`, updated Mermaid diagrams, and updated checklist.
