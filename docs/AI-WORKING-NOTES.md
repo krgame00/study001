@@ -53,3 +53,15 @@
 - **Verification Evidence**:
   - `npm run build --prefix frontend`: `vue-tsc --build` and `vite build` passed (exit 0).
   - `npm test --prefix backend`: 2 test files, 4/4 tests passed (exit 0), MariaDB connection succeeded.
+
+### Competition Rubric Upgrades (DevOps, API Docs, Route Comments, Frontend Error Handling)
+- **Status**: `VERIFIED WORKING`
+- **Details**:
+  - Added `frontend/Dockerfile`, `frontend/nginx.conf`, `frontend/.dockerignore`, `docker-compose.yaml` (MariaDB 11 + Backend + Frontend), and `.gitlab-ci.yml` (4 stages: `build`, `test`, `push`, `deploy`).
+  - Added JSDoc-style API comments above every route in `backend/routes/auth.js` and `backend/routes/items.js` documenting method, endpoint, auth, query/path/body/file params, and status codes.
+  - Upgraded `frontend/src/api.js` with `STATUS_MESSAGES` HTTP status translation, network failure handling, and safe JSON parsing.
+  - Updated `README.md` with Docker Compose instructions and Response Body / Error Status Code examples.
+- **Verification Evidence**:
+  - `npm run build --prefix frontend`: `vue-tsc --build` and `vite build` passed (exit 0).
+  - `npm test --prefix backend`: 2 test files, 4/4 tests passed (exit 0), MariaDB connection succeeded.
+  - Note: Docker Compose build and GitLab CI pipeline were added and syntax-checked by structure, not executed in a live Docker daemon or GitLab Runner on this machine.

@@ -43,7 +43,12 @@ project-root/
 │   │   └── main.js
 │   ├── tests/
 │   │   └── e2e.spec.js          # E2E Test (Playwright)
+│   ├── Dockerfile               # Multi-stage Docker Build + Nginx
+│   ├── nginx.conf               # Nginx Config รองรับ Vue Router History Mode
+│   ├── .dockerignore
 │   └── package.json
+├── docker-compose.yaml          # รัน MariaDB + Backend + Frontend พร้อมกัน
+├── .gitlab-ci.yml               # GitLab CI/CD 4 Stages (build, test, push, deploy)
 └── README.md                    # เอกสารอธิบายระบบและ RESTful API
 ```
 
@@ -75,6 +80,16 @@ npm run build   # ตรวจสอบ Type และ Build สำหรับ 
 
 ---
 
+### 4. การรันทั้งระบบด้วย Docker Compose
+```bash
+docker compose up -d --build
+```
+- Frontend จะทำงานที่ `http://localhost:8080`
+- Backend จะทำงานที่ `http://localhost:3000`
+- MariaDB จะทำงานที่พอร์ต `3306` และสร้างตารางจาก `database/init.sql` อัตโนมัติ
+
+---
+
 ## เอกสารอธิบาย RESTful API
 
 ทุก Endpoint (ยกเว้น `/register` และ `/login`) ต้องแนบ Header:
@@ -97,6 +112,42 @@ npm run build   # ตรวจสอบ Type และ Build สำหรับ 
 | `POST` | `/api/items` | `multipart/form-data` | เพิ่มรายการใหม่พร้อมแนบไฟล์ (`title`, `description`, `category_id`, `file`) |
 | `PUT` | `/api/items/:id` | `multipart/form-data` | แก้ไขข้อมูลและไฟล์แนบ (`title`, `description`, `category_id`, `completed`, `file`) |
 | `DELETE` | `/api/items/:id` | URL Param | ลบรายการข้อมูล |
+
+---
+
+### 3. ตัวอย่าง Response Body และรหัสสถานะ (HTTP Status Codes)
+
+#### กรณีสำเร็จ (`200 OK` / `201 Created`)
+```json
+{
+  "status": "success",
+  "message": "ดึงข้อมูลรายการสำเร็จ",
+  "data": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "user_id": "u-001",
+      "category_id": 1,
+      "title": "สรุปรายงานประจำเดือน",
+      "description": "ส่งภายในวันศุกร์",
+      "file_path": "/uploads/1794760859491.pdf",
+      "completed": 0,
+      "owner_name": "admin",
+      "category_name": "เอกสารรายงาน"
+    }
+  ]
+}
+```
+
+#### กรณีเกิดข้อผิดพลาด (Error Responses)
+
+| HTTP Status | ความหมาย | ตัวอย่าง Response Body |
+| :--- | :--- | :--- |
+| `400 Bad Request` | ส่งข้อมูลไม่ครบหรือไม่ถูกต้อง | `{ "status": "error", "message": "กรุณากรอกหัวข้อรายการ", "data": null }` |
+| `401 Unauthorized` | ไม่พบ Token หรือรหัสผ่านผิด | `{ "status": "error", "message": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง", "data": null }` |
+| `403 Forbidden` | สิทธิ์ไม่เพียงพอ (เช่น `user2` สั่งลบ) | `{ "status": "error", "message": "สิทธิ์ user2 ไม่อนุญาตให้ลบข้อมูล", "data": null }` |
+| `404 Not Found` | ไม่พบรายการหรือไม่มีสิทธิ์แก้ไข/ลบ | `{ "status": "error", "message": "ไม่พบรายการหรือไม่มีสิทธิ์แก้ไข", "data": null }` |
+| `409 Conflict` | ข้อมูลซ้ำในระบบ (ชื่อผู้ใช้ซ้ำ) | `{ "status": "error", "message": "ชื่อผู้ใช้นี้ถูกใช้งานแล้ว", "data": null }` |
+| `500 Internal Server Error` | เกิดข้อผิดพลาดฝั่งฐานข้อมูล/เซิร์ฟเวอร์ | `{ "status": "error", "message": "เกิดข้อผิดพลาดในฐานข้อมูล", "data": null }` |
 
 ---
 
