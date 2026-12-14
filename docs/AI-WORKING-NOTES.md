@@ -86,3 +86,7 @@
   - Updated `frontend/tests/e2e.spec.js` `E2E-002` to click `+ เพิ่มงานใหม่` before filling the form.
 - **Verification Evidence**:
   - `npm run build --prefix frontend`: `vue-tsc --build` and `vite build` passed (exit 0).
+
+### DBeaver Guide Enhancement (Foreign Keys, ER Diagram, DDL Export)
+- **Status**: `DOCUMENTED`
+- **Details**: Added Foreign Key binding steps (`items.user_id -> users.id`, `items.category_id -> categories.id`), ER Diagram verification (Step 6), and `Generate SQL -> DDL` export to `database/init.sql` (Step 7) in `GUIDE.md` Section 1.1.

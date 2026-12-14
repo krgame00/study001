@@ -105,7 +105,10 @@ project-root/
    - **`completed`**: Name ใส่ `completed`, Type `TINYINT`, Default value ใส่ `0`, กด **OK**
    - **`created_at`**: Name ใส่ `created_at`, Type `DATETIME`, Default value ใส่ `CURRENT_TIMESTAMP`, กด **OK**
 3. **กำหนด Primary Key**: คลิกขวาที่คอลัมน์ `id` > เลือก **Create New Constraint** > เลือก **Primary Key** > กด **OK**
-4. กดปุ่ม **Save (Ctrl + S)** > กดปุ่ม **Persist**
+4. **ผูก Foreign Key (สำคัญสำหรับคะแนนข้อ 4.2)**: คลิกที่แท็บ **Foreign Keys** ด้านบน > คลิกขวาเลือก **Create New Foreign Key** เพิ่ม 2 เส้นเชื่อม:
+   - **เส้นที่ 1 (เชื่อมผู้สร้างงาน)**: Reference table เลือก `users`, ติ๊กเลือกคอลัมน์ `user_id` คู่กับ `id`, ช่อง **On Delete** เลือก `CASCADE`, กด **OK**
+   - **เส้นที่ 2 (เชื่อมหมวดหมู่)**: Reference table เลือก `categories`, ติ๊กเลือกคอลัมน์ `category_id` คู่กับ `id`, ช่อง **On Delete** เลือก `SET NULL`, กด **OK**
+5. กดปุ่ม **Save (Ctrl + S)** > กดปุ่ม **Persist**
 
 #### ขั้นที่ 5: เติมข้อมูลเริ่มต้นในตาราง categories (ไม่ต้องเขียน SQL)
 1. ดับเบิลคลิกเปิดตาราง `categories` ที่แถบซ้ายมือ.
@@ -116,6 +119,15 @@ project-root/
    - แถวที่ 2: `สื่อการเรียนรู้`
    - แถวที่ 3: `ผลงานวิชาการ`
 5. กดปุ่ม **Save (แผ่นดิสก์สีเขียวทางขวา หรือกด Ctrl + S)** เพื่อบันทึกข้อมูลเข้าฐานข้อมูล.
+
+#### ขั้นที่ 6: ตรวจเส้นเชื่อม ER Diagram (เก็บคะแนนข้อ 4.2)
+1. ดับเบิลคลิกที่ชื่อฐานข้อมูล **`node-jwt`** (หรือคลิกที่โฟลเดอร์ **Tables** ด้านซ้าย).
+2. คลิกที่แท็บ **ER Diagram** ด้านบน.
+3. ตรวจสอบว่าเห็นครบ 3 ตาราง (`users`, `categories`, `items`) และมีเส้นเชื่อมจาก `items` ไปหาทั้ง `users` และ `categories` ครบถ้วน.
+
+#### ขั้นที่ 7: ส่งออกไฟล์ `database/init.sql` สำหรับ Docker และ CI/CD
+1. คลิกขวาที่ฐานข้อมูล **`node-jwt`** (หรือเลือกทั้ง 3 ตาราง) > เลือก **Generate SQL > DDL** (หรือ **Tools > Dump database**).
+2. กดปุ่ม **Copy** แล้วนำไปวางเซฟไว้ในไฟล์ `database/init.sql` ของโปรเจกต์ เพื่อใช้ให้ MariaDB Container ใน Docker Compose สร้างตารางอัตโนมัติ.
 
 ---
 
