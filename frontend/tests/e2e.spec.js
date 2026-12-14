@@ -21,6 +21,7 @@ test.describe('E2E Workflow Tests', () => {
     await page.locator('button[type="submit"]').click();
 
     const itemTitle = `ทดสอบระบบ ${Date.now()}`;
+    await page.getByRole('button', { name: '+ เพิ่มงานใหม่' }).click();
     await page.getByPlaceholder('หัวข้อรายการ *').fill(itemTitle);
     await page.getByRole('button', { name: 'บันทึกข้อมูล' }).click();
 

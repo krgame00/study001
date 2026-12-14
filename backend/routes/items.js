@@ -32,6 +32,41 @@ router.get('/categories', verifyToken, async (req, res) => {
 });
 
 /**
+ * @api {POST} /api/categories เพิ่มหมวดหมู่ใหม่ (เฉพาะ Admin)
+ * @access Private (Admin only)
+ * @header {string} Authorization - Bearer <JWT_TOKEN>
+ * @body {string} name - ชื่อหมวดหมู่ (จำเป็น)
+ * @body {string} [description] - คำอธิบายหมวดหมู่
+ * @returns {201} เพิ่มหมวดหมู่สำเร็จ
+ * @returns {400} กรุณากรอกชื่อหมวดหมู่
+ * @returns {401} ไม่พบ Token หรือ Token ไม่ถูกต้อง
+ * @returns {403} เฉพาะผู้ดูแลระบบเท่านั้น
+ * @returns {500} ไม่สามารถเพิ่มหมวดหมู่ได้
+ */
+router.post('/categories', verifyToken, async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ status: 'error', message: 'เฉพาะผู้ดูแลระบบเท่านั้น', data: null });
+  }
+  const { name, description } = req.body;
+  if (!name?.trim()) {
+    return res.status(400).json({ status: 'error', message: 'กรุณากรอกชื่อหมวดหมู่', data: null });
+  }
+  try {
+    const [result] = await db.query(
+      'INSERT INTO categories (name, description) VALUES (?, ?)',
+      [name.trim(), description?.trim() || null]
+    );
+    res.status(201).json({
+      status: 'success',
+      message: 'เพิ่มหมวดหมู่สำเร็จ',
+      data: { id: result.insertId, name: name.trim(), description: description?.trim() || null }
+    });
+  } catch {
+    res.status(500).json({ status: 'error', message: 'ไม่สามารถเพิ่มหมวดหมู่ได้', data: null });
+  }
+});
+
+/**
  * @api {GET} /api/items ดึงรายการข้อมูลทั้งหมดพร้อมค้นหาและกรองหมวดหมู่
  * @access Private (Bearer Token)
  * @header {string} Authorization - Bearer <JWT_TOKEN>

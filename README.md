@@ -102,12 +102,14 @@ docker compose up -d --build
 | `POST` | `/api/register` | สมัครสมาชิกใหม่ | `{ "username": "...", "password": "...", "role": "admin" \| "user1" \| "user2" }` |
 | `POST` | `/api/login` | เข้าสู่ระบบและรับ Token | `{ "username": "...", "password": "..." }` |
 | `GET` | `/api/profile` | ดึงข้อมูลผู้ใช้งานปัจจุบัน | *(Bearer Token)* |
+| `GET` | `/api/users` | ดึงรายชื่อสมาชิกทั้งหมด (เฉพาะ `admin`) | *(Bearer Token)* |
 
 ### 2. หมวดหมู่และรายการข้อมูล (Categories & Items)
 
 | Method | Endpoint | รูปแบบข้อมูล | คำอธิบาย |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/categories` | JSON | ดึงรายชื่อหมวดหมู่ทั้งหมดสำหรับตัวกรอง |
+| `POST` | `/api/categories` | JSON | เพิ่มหมวดหมู่ใหม่ (เฉพาะ `admin`: `name`, `description`) |
 | `GET` | `/api/items` | Query Params | ค้นหาและดึงรายการ (`?search=...&category_id=...`) |
 | `POST` | `/api/items` | `multipart/form-data` | เพิ่มรายการใหม่พร้อมแนบไฟล์ (`title`, `description`, `category_id`, `file`) |
 | `PUT` | `/api/items/:id` | `multipart/form-data` | แก้ไขข้อมูลและไฟล์แนบ (`title`, `description`, `category_id`, `completed`, `file`) |

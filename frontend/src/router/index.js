@@ -3,6 +3,7 @@ import { useAuthStore } from '../stores/auth'
 import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import DashboardView from '../views/DashboardView.vue'
+import NotFoundView from '../views/NotFoundView.vue'
 
 const roleHome = (role) => {
   if (role === 'admin') return '/admin'
@@ -19,7 +20,8 @@ const router = createRouter({
     { path: '/officer', name: 'Officer', component: DashboardView, meta: { requiresAuth: true, role: 'user1' } },
     { path: '/staff', name: 'Staff', component: DashboardView, meta: { requiresAuth: true, role: 'user2' } },
     { path: '/dashboard', name: 'Dashboard', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/', name: 'Home', component: DashboardView, meta: { requiresAuth: true } }
+    { path: '/', name: 'Home', component: DashboardView, meta: { requiresAuth: true } },
+    { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFoundView }
   ]
 })
 

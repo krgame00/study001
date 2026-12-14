@@ -16,4 +16,19 @@ describe('Integration Test: RESTful API', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body.data.username).toBe('asd');
   });
+
+  it('INT-003: GET /api/users คืนค่า 403 เมื่อผู้ใช้ไม่ใช่ admin', async () => {
+    const token = jwt.sign({ userId: 'u-002', username: 'off', role: 'user1' }, JWT_SECRET);
+    const res = await request(app).get('/api/users').set('Authorization', `Bearer ${token}`);
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('INT-004: POST /api/categories คืนค่า 403 เมื่อผู้ใช้ไม่ใช่ admin', async () => {
+    const token = jwt.sign({ userId: 'u-002', username: 'off', role: 'user1' }, JWT_SECRET);
+    const res = await request(app)
+      .post('/api/categories')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ name: 'หมวดทดสอบ' });
+    expect(res.statusCode).toBe(403);
+  });
 });

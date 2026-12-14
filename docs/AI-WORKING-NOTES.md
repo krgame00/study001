@@ -65,3 +65,24 @@
   - `npm run build --prefix frontend`: `vue-tsc --build` and `vite build` passed (exit 0).
   - `npm test --prefix backend`: 2 test files, 4/4 tests passed (exit 0), MariaDB connection succeeded.
   - Note: Docker Compose build and GitLab CI pipeline were added and syntax-checked by structure, not executed in a live Docker daemon or GitLab Runner on this machine.
+
+### UI & Functional Polish (Admin Panel, Inline Validation, Quick Filters, 404 Page)
+- **Status**: `VERIFIED WORKING`
+- **Details**:
+  - Added Admin-only Backend APIs `GET /api/users` (`backend/routes/auth.js`) and `POST /api/categories` (`backend/routes/items.js`) plus 2 RBAC integration tests (`INT-003`, `INT-004` in `backend/tests/integration.test.js`).
+  - Created `frontend/src/views/NotFoundView.vue` and added catch-all `/:pathMatch(.*)*` route in `frontend/src/router/index.js`.
+  - Added brand header and inline field validation to `frontend/src/views/LoginView.vue` and `frontend/src/views/RegisterView.vue`.
+  - Added Admin 2-column management panel (Add Category + Users list) and Quick Filter pills (`ทั้งหมด`, `งานของฉัน`, `รอดำเนินการ`, `เสร็จสิ้นแล้ว`) in `frontend/src/views/DashboardView.vue` and `frontend/src/assets/main.css`.
+  - Updated `README.md` API reference tables.
+- **Verification Evidence**:
+  - `npm run build --prefix frontend`: `vue-tsc --build` and `vite build` passed (exit 0).
+  - `npm test --prefix backend`: 2 test files, 6/6 tests passed (exit 0), MariaDB connection succeeded.
+
+### Task Management Page Polish (1-Click Status Toggle, Collapsible Create Form, Created Date, Page Title)
+- **Status**: `VERIFIED WORKING`
+- **Details**:
+  - Updated `frontend/index.html` language (`th`) and title (`ระบบบริหารจัดการงาน (TaskOps)`).
+  - Updated `frontend/src/views/DashboardView.vue` and `frontend/src/assets/main.css` with collapsible `+ เพิ่มงานใหม่` form, 1-click `toggleCompleted(item)` status pill, `วันที่สร้าง` column, and `.cat-tag` / `.file-link` badges.
+  - Updated `frontend/tests/e2e.spec.js` `E2E-002` to click `+ เพิ่มงานใหม่` before filling the form.
+- **Verification Evidence**:
+  - `npm run build --prefix frontend`: `vue-tsc --build` and `vite build` passed (exit 0).

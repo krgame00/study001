@@ -93,4 +93,27 @@ router.get('/profile', verifyToken, (req, res) => {
   res.json({ status: 'success', message: 'ยืนยันตัวตนสำเร็จ', data: req.user });
 });
 
+/**
+ * @api {GET} /api/users ดึงรายชื่อผู้ใช้งานทั้งหมดในระบบ (เฉพาะ Admin)
+ * @access Private (Admin only)
+ * @header {string} Authorization - Bearer <JWT_TOKEN>
+ * @returns {200} ดึงรายชื่อผู้ใช้งานสำเร็จ
+ * @returns {401} ไม่พบ Token หรือ Token ไม่ถูกต้อง
+ * @returns {403} เฉพาะผู้ดูแลระบบเท่านั้น
+ * @returns {500} เกิดข้อผิดพลาดในฐานข้อมูล
+ */
+router.get('/users', verifyToken, async (req, res) => {
+  if (req.user.role !== 'admin') {
+    return res.status(403).json({ status: 'error', message: 'เฉพาะผู้ดูแลระบบเท่านั้น', data: null });
+  }
+  try {
+    const [rows] = await db.query(
+      'SELECT id, username, role, registered, last_login FROM users ORDER BY registered DESC'
+    );
+    res.json({ status: 'success', message: 'ดึงรายชื่อผู้ใช้งานสำเร็จ', data: rows });
+  } catch {
+    res.status(500).json({ status: 'error', message: 'ไม่สามารถดึงรายชื่อผู้ใช้งานได้', data: null });
+  }
+});
+
 module.exports = router;

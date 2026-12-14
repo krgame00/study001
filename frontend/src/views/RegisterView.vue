@@ -32,17 +32,30 @@ async function handleRegister() {
 
 <template>
   <div class="auth-box">
+    <div class="brand-header">
+      <h1>ระบบบริหารจัดการงาน (TaskOps)</h1>
+      <p>สร้างบัญชีใหม่และเลือกระดับสิทธิ์การใช้งาน</p>
+    </div>
     <div class="card">
       <h2 style="text-align: center; margin-top: 0">สมัครสมาชิก</h2>
       <form @submit.prevent="handleRegister">
         <label>ชื่อผู้ใช้ (Username)</label>
         <input v-model="form.username" class="input" type="text" placeholder="อย่างน้อย 3 ตัวอักษร" required />
+        <div v-if="form.username && form.username.trim().length < 3" class="field-error">
+          ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร
+        </div>
 
         <label>รหัสผ่าน (Password)</label>
         <input v-model="form.password" class="input" type="password" placeholder="อย่างน้อย 4 ตัวอักษร" required />
+        <div v-if="form.password && form.password.length < 4" class="field-error">
+          รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร
+        </div>
 
         <label>ยืนยันรหัสผ่าน</label>
         <input v-model="form.confirm" class="input" type="password" placeholder="กรอกรหัสผ่านอีกครั้ง" required />
+        <div v-if="form.confirm && form.confirm !== form.password" class="field-error">
+          รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน
+        </div>
 
         <label>ระดับผู้ใช้งาน (Role)</label>
         <select v-model="form.role" class="input">
