@@ -97,4 +97,16 @@
 
 ### Exam Cheat Sheet (EXAM-LITE.md)
 - **Status**: `DOCUMENTED`
-- **Details**: Created `EXAM-LITE.md` containing the shortest memorizable versions of all database, backend, frontend, test, and DevOps files plus a 7-hour 3-person competition schedule.
+- **Details**: Rewrote `EXAM-LITE.md` with beginner-friendly, readable formatting (1 statement per line, exact PowerShell setup commands, exact `npm create vue@latest` prompts, plain-Thai role descriptions per file, stage verification checkpoints, and FK naming tips in DBeaver). Updated with compact 31-line CSS, the 5 UI upgrades (3-card stats bar, status/category badges, collapsible `+ เพิ่มงานใหม่` form, `TaskOps` heading on Login/Register, Staff notice banner + empty state), compact Playwright E2E test (`4.3`), and Git Branch Strategy (`4.7`).
+
+### Beginner Study Guide (STUDY-EXPLAIN.md)
+- **Status**: `DOCUMENTED`
+- **Details**: Created `STUDY-EXPLAIN.md` explaining architecture, DB terms, every Backend/Frontend file, Vue 3 directives, HTTP status codes, test types, DevOps concepts, and 6 judge Q&A answers in plain Thai.
+
+### Draw.io Template Diagrams (Part 4: 11 Points)
+- **Status**: `DOCUMENTED & XML VERIFIED`
+- **Details**:
+  - Created `docs/diagrams/4.1-flows-and-usecase.drawio` (5 pages: `Login Flow`, `Admin Flow`, `User1 (Officer) Flow`, `User2 (Staff) Flow`, `Usecase Diagram`).
+  - Created `docs/diagrams/4.2-class-diagram.drawio` (1 page: `Class Diagram` matching `users`, `items`, `categories` schema and backend methods).
+  - Created `docs/diagrams/4.3-ui-wireframes.drawio` (5 pages: `1. Login Screen`, `2. Main Dashboard`, `3. Admin Screen`, `4. User1 Officer Screen`, `5. User2 Staff Screen`).
+- **Verification Evidence**: Strict UTF-8 XML parse via PowerShell exited 0 with zero errors (`5 pages`, `1 page`, `5 pages` = 11 pages total).

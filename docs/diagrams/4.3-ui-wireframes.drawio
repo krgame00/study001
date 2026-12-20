@@ -1,0 +1,298 @@
+<mxfile host="app.diagrams.net" agent="Antigravity" version="24.7.0">
+  <diagram id="ui-login" name="1. Login Screen">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="wl-win" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="100" y="40" width="800" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-bar" value="http://localhost:5173/login" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e2e8f0;strokeColor=#94a3b8;align=left;spacingLeft=16;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="100" y="40" width="800" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-card" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#cbd5e1;strokeWidth=1.5;shadow=1;" vertex="1" parent="1">
+          <mxGeometry x="310" y="130" width="380" height="430" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-brand" value="TaskOps&#10;ระบบบริหารจัดการงาน" style="text;html=0;strokeColor=none;fillColor=none;align=center;fontSize=20;fontStyle=1;fontColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="340" y="155" width="320" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-h2" value="เข้าสู่ระบบ" style="text;html=0;strokeColor=none;fillColor=none;align=center;fontSize=16;fontStyle=1;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="340" y="215" width="320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-lbl1" value="ชื่อผู้ใช้ (Username)" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="345" y="255" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-in1" value="กรอกชื่อผู้ใช้" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#94a3b8;align=left;spacingLeft=10;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="345" y="278" width="310" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-lbl2" value="รหัสผ่าน (Password)" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="345" y="330" width="310" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-in2" value="********" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#94a3b8;align=left;spacingLeft=10;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="345" y="353" width="310" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-err" value="Error Alert: แสดงข้อความเมื่อกรอกไม่ครบหรือ 401" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#fee2e2;strokeColor=#ef4444;fontSize=12;fontColor=#991b1b;" vertex="1" parent="1">
+          <mxGeometry x="345" y="405" width="310" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-btn" value="เข้าสู่ระบบ (Login)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#2563eb;strokeColor=#1d4ed8;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="345" y="455" width="310" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="wl-link" value="ยังไม่มีบัญชี? สมัครสมาชิกที่นี่ (/register)" style="text;html=0;strokeColor=none;fillColor=none;align=center;fontSize=12;fontColor=#2563eb;" vertex="1" parent="1">
+          <mxGeometry x="345" y="510" width="310" height="26" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="ui-dashboard" name="2. Main Dashboard">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="wd-win" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="930" height="670" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-bar" value="http://localhost:5173/ (หน้าหลัก Dashboard Overview)" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e2e8f0;strokeColor=#94a3b8;align=left;spacingLeft=16;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="930" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-hdr" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#cbd5e1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="90" width="870" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-hdr-t" value="TaskOps | ระบบบริหารจัดการงาน&#10;ผู้ใช้: username (role)" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="105" y="102" width="380" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-add" value="+ เพิ่มงานใหม่" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#16a34a;strokeColor=#15803d;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="680" y="107" width="130" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-out" value="ออกจากระบบ" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dc2626;strokeColor=#b91c1c;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="107" width="120" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-s1" value="งานทั้งหมด&#10;12" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=2;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="180" width="275" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-s2" value="รอดำเนินการ&#10;5" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#f59e0b;strokeWidth=2;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="387" y="180" width="275" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-s3" value="เสร็จสิ้นแล้ว&#10;7" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=2;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="685" y="180" width="275" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-tbl-card" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#cbd5e1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="280" width="870" height="390" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-q" value="ค้นหาหัวข้อหรือรายละเอียด..." style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#94a3b8;align=left;spacingLeft=10;fontColor=#64748b;" vertex="1" parent="1">
+          <mxGeometry x="110" y="300" width="430" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-cat" value="ทุกหมวดหมู่ ▼" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#94a3b8;" vertex="1" parent="1">
+          <mxGeometry x="555" y="300" width="210" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-sbtn" value="ค้นหา" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#64748b;strokeColor=#475569;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="780" y="300" width="160" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-pills" value="ตัวกรองด่วน: [ ทั้งหมด ]  [ งานของฉัน ]  [ รอดำเนินการ ]  [ เสร็จสิ้นแล้ว ]" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=12;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="110" y="346" width="600" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-th" value="สถานะ        |        หมวดหมู่        |        หัวข้อและรายละเอียด        |        ไฟล์แนบ        |        เจ้าของ        |        จัดการ" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#f8fafc;strokeColor=#cbd5e1;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="110" y="380" width="830" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-r1" value="เสร็จสิ้น        |        งานด่วน        |        ตรวจเช็กเซิร์ฟเวอร์ Docker        |        เปิดไฟล์        |        admin01        |        ตามสิทธิ์" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="110" y="418" width="830" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-r2" value="รอดำเนินการ   |       งานธรรมดา     |       สรุปรายงานประจำวัน            |           -            |        off01          |        ตามสิทธิ์" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="110" y="464" width="830" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-r3" value="รอดำเนินการ   |       งานพิเศษ       |       เตรียมสไลด์นำเสนอ 5 นาที       |        เปิดไฟล์        |        staff01        |        ตามสิทธิ์" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="110" y="510" width="830" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-pg-info" value="แสดงหน้า 1 จาก 2 (ทั้งหมด 6 รายการ)" style="text;html=0;strokeColor=none;fillColor=none;align=left;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="110" y="610" width="320" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-pg-prev" value="ก่อนหน้า" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#cbd5e1;strokeColor=#94a3b8;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="750" y="606" width="90" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="wd-pg-next" value="ถัดไป" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#64748b;strokeColor=#475569;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="850" y="606" width="90" height="34" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="ui-admin" name="3. Admin Screen">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="780" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="wa-win" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="930" height="710" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-bar" value="http://localhost:5173/admin" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e2e8f0;strokeColor=#94a3b8;align=left;spacingLeft=16;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="930" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-hdr" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#1e293b;strokeColor=#0f172a;" vertex="1" parent="1">
+          <mxGeometry x="90" y="88" width="870" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-hdr-t" value="ศูนย์ควบคุมผู้ดูแลระบบ (ADMIN) [สิทธิ์เต็ม]&#10;ผู้ใช้: admin01" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=14;fontStyle=1;fontColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="105" y="100" width="460" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-add" value="+ เพิ่มงานใหม่" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#16a34a;strokeColor=#15803d;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="680" y="104" width="130" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-out" value="ออกจากระบบ" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dc2626;strokeColor=#b91c1c;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="104" width="120" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-s1" value="งานทั้งหมด: 12" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="174" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-s2" value="รอดำเนินการ: 5" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#f59e0b;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="387" y="174" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-s3" value="เสร็จสิ้นแล้ว: 7" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="685" y="174" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-p1" value="แผงผู้ดูแล: รายชื่อผู้ใช้งานทั้งหมด (GET /api/users)&#10;- admin01 (admin)&#10;- off01 (user1)&#10;- staff01 (user2)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#334155;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="90" y="250" width="420" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-p2" value="แผงผู้ดูแล: เพิ่มหมวดหมู่ใหม่ (POST /api/categories)&#10;[ ช่องกรอกชื่อหมวดหมู่ ]&#10;[ ช่องรายละเอียดหมวดหมู่ ]&#10;[ ปุ่ม: เพิ่มหมวดหมู่ ]" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#334155;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="530" y="250" width="430" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-tbl" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#cbd5e1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="415" width="870" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-th" value="สถานะ  |  หมวดหมู่  |  หัวข้อ  |  เจ้าของ  |  จัดการ (Admin แก้ไขและลบได้ทุกแถว)" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#f8fafc;strokeColor=#cbd5e1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="110" y="435" width="830" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-r1" value="เสร็จสิ้น  |  งานด่วน  |  ตรวจเช็กเซิร์ฟเวอร์  |  admin01  |  [ แก้ไข ]  [ ลบ ]" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="473" width="830" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-r2" value="รอดำเนินการ  |  งานธรรมดา  |  สรุปรายงาน  |  off01  |  [ แก้ไข ]  [ ลบ ]" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="523" width="830" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-r3" value="รอดำเนินการ  |  งานพิเศษ  |  เตรียมสไลด์  |  staff01  |  [ แก้ไข ]  [ ลบ ]" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="573" width="830" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="wa-pg" value="แสดงหน้า 1 จาก 2                                                                   [ ก่อนหน้า ]  [ ถัดไป ]" style="text;html=0;strokeColor=none;fillColor=none;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="110" y="655" width="830" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="ui-user1" name="4. User1 Officer Screen">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="wo-win" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="930" height="690" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-bar" value="http://localhost:5173/officer" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e2e8f0;strokeColor=#94a3b8;align=left;spacingLeft=16;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="930" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-hdr" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="90" y="88" width="870" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-hdr-t" value="เจ้าหน้าที่ปฏิบัติการ (OFFICER)&#10;ผู้ใช้: off01" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=14;fontStyle=1;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="105" y="100" width="420" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-add" value="+ เพิ่มงานใหม่ (เปิด/ปิดฟอร์ม)" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#16a34a;strokeColor=#15803d;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="615" y="104" width="195" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-out" value="ออกจากระบบ" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dc2626;strokeColor=#b91c1c;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="104" width="120" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-s1" value="งานทั้งหมด: 12" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="174" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-s2" value="รอดำเนินการ: 5" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#f59e0b;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="387" y="174" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-s3" value="เสร็จสิ้นแล้ว: 7" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="685" y="174" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-form" value="ฟอร์มเพิ่มงานใหม่ (Collapsible - เปิดเมื่อกดปุ่ม + เพิ่มงานใหม่)&#10;[ หัวข้อรายการ * ]   [ เลือกหมวดหมู่ ▼ ]   [ รายละเอียดเพิ่มเติม ]   [ เลือกไฟล์แนบ ]   [ บันทึกข้อมูล ]" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eff6ff;strokeColor=#2563eb;dashed=1;fontSize=12;fontColor=#1e3a8a;" vertex="1" parent="1">
+          <mxGeometry x="90" y="250" width="870" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-tbl" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#cbd5e1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="350" width="870" height="340" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-q" value="ค้นหาหัวข้อ...                        |        ทุกหมวดหมู่ ▼        |        [ ค้นหา ]" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f8fafc;strokeColor=#cbd5e1;" vertex="1" parent="1">
+          <mxGeometry x="110" y="370" width="830" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-th" value="สถานะ  |  หมวดหมู่  |  หัวข้อ  |  เจ้าของ  |  จัดการ (แก้/ลบเฉพาะงานของตนเอง)" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#f8fafc;strokeColor=#cbd5e1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="110" y="420" width="830" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-r1" value="เสร็จสิ้น  |  งานด่วน  |  ตรวจเช็กเซิร์ฟเวอร์  |  admin01  |  ดูได้อย่างเดียว" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="458" width="830" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-r2" value="รอดำเนินการ  |  งานธรรมดา  |  สรุปรายงาน  |  off01 (ตนเอง)  |  [ แก้ไข ]  [ ลบ ]" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#eff6ff;strokeColor=#bfdbfe;" vertex="1" parent="1">
+          <mxGeometry x="110" y="510" width="830" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-r3" value="รอดำเนินการ  |  งานพิเศษ  |  เตรียมสไลด์  |  staff01  |  ดูได้อย่างเดียว" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="562" width="830" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="wo-pg" value="แสดงหน้า 1 จาก 2                                                                   [ ก่อนหน้า ]  [ ถัดไป ]" style="text;html=0;strokeColor=none;fillColor=none;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="110" y="640" width="830" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="ui-user2" name="5. User2 Staff Screen">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="760" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ws-win" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="930" height="690" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-bar" value="http://localhost:5173/staff" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#e2e8f0;strokeColor=#94a3b8;align=left;spacingLeft=16;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="60" y="30" width="930" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-hdr" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="90" y="88" width="870" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-hdr-t" value="พนักงานทั่วไป (STAFF)&#10;ผู้ใช้: staff01" style="text;html=0;strokeColor=none;fillColor=none;align=left;spacingLeft=12;fontSize=14;fontStyle=1;fontColor=#14532d;" vertex="1" parent="1">
+          <mxGeometry x="105" y="100" width="420" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-add" value="+ เพิ่มงานใหม่" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#16a34a;strokeColor=#15803d;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="680" y="104" width="130" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-out" value="ออกจากระบบ" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dc2626;strokeColor=#b91c1c;fontColor=#ffffff;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="104" width="120" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-notice" value="สิทธิ์พนักงานทั่วไป (Staff): สามารถดูรายการทั้งหมด เพิ่มงานใหม่ และแก้ไขงานของตนเองได้ แต่ไม่สามารถลบรายการได้" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#eff6ff;strokeColor=#93c5fd;fontColor=#1e40af;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="172" width="870" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-s1" value="งานทั้งหมด: 12" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="232" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-s2" value="รอดำเนินการ: 5" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#f59e0b;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="387" y="232" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-s3" value="เสร็จสิ้นแล้ว: 7" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=2;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="685" y="232" width="275" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-tbl" value="" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#cbd5e1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="310" width="870" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-q" value="ค้นหาหัวข้อ...                        |        ทุกหมวดหมู่ ▼        |        [ ค้นหา ]" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#f8fafc;strokeColor=#cbd5e1;" vertex="1" parent="1">
+          <mxGeometry x="110" y="330" width="830" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-th" value="สถานะ  |  หมวดหมู่  |  หัวข้อ  |  เจ้าของ  |  จัดการ (ซ่อนปุ่มลบสำหรับ Staff)" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#f8fafc;strokeColor=#cbd5e1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="110" y="382" width="830" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-r1" value="เสร็จสิ้น  |  งานด่วน  |  ตรวจเช็กเซิร์ฟเวอร์  |  admin01  |  ดูได้อย่างเดียว" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="420" width="830" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-r2" value="รอดำเนินการ  |  งานธรรมดา  |  สรุปรายงาน  |  off01  |  ดูได้อย่างเดียว" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#ffffff;strokeColor=#e2e8f0;" vertex="1" parent="1">
+          <mxGeometry x="110" y="472" width="830" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-r3" value="รอดำเนินการ  |  งานพิเศษ  |  เตรียมสไลด์  |  staff01 (ตนเอง)  |  [ แก้ไข ] (ไม่มีปุ่มลบ)" style="rounded=0;whiteSpace=wrap;html=0;fillColor=#dcfce7;strokeColor=#86efac;" vertex="1" parent="1">
+          <mxGeometry x="110" y="524" width="830" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ws-pg" value="แสดงหน้า 1 จาก 2                                                                   [ ก่อนหน้า ]  [ ถัดไป ]" style="text;html=0;strokeColor=none;fillColor=none;fontSize=13;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="110" y="630" width="830" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

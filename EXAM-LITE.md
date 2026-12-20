@@ -1,65 +1,146 @@
-# สูตรย่อเข้าห้องสอบ (EXAM-LITE) — จำง่ายที่สุดแต่เก็บคะแนนครบ 100%
+# คู่มือซ้อมทำระบบฉบับย่อและเข้าใจง่าย (`EXAM-LITE.md`)
 
-> **หลักการจำ**: ไม่ต้องท่องโค้ด 400 บรรทัด ให้จำแค่ **4 ด่าน** (DB -> Backend -> Frontend -> Test/DevOps) โค้ดสั้นที่สุดเท่าที่รันผ่านและตรงเกณฑ์กรรมการทุกข้อ ส่วนของตกแต่ง (ปุ่มกรองด่วน, แผง Admin เสริม, หน้า 404) ค่อยเติมตอนเวลาเหลือ
-
----
-
-## ภาพรวมสูตรจำ 4 ด่าน
-
-| ด่าน | จำนวนไฟล์ / งาน | สิ่งที่ต้องจำ |
-| :--- | :--- | :--- |
-| **1. Database** | 0 บรรทัด SQL | คลิกสร้าง 3 ตารางใน DBeaver + ผูก 2 FK + กด `Generate SQL > DDL` |
-| **2. Backend** | 5 ไฟล์ (~160 บรรทัด) | `db.js`, `middleware/auth.js`, `routes/auth.js`, `routes/items.js`, `index.js` |
-| **3. Frontend** | 7 ไฟล์ (~270 บรรทัด) | `main.css`, `api.js`, `stores/auth.js`, `router/index.js`, 3 หน้า (`Login`, `Register`, `Dashboard`) |
-| **4. Test + DevOps** | 6 ไฟล์ (~90 บรรทัด) | `unit.test.js`, `integration.test.js`, `e2e.spec.js`, `Dockerfile`, `docker-compose.yaml`, `.gitlab-ci.yml` |
+> คู่มือนี้คัดเฉพาะโค้ดที่ **สั้นที่สุด อ่านง่าย ไม่บีบโค้ดเป็นบรรทัดเดียว** และบอก **ทุกคำสั่งทุกคลิก** ตั้งแต่โฟลเดอร์เปล่าจนรันใช้งานได้จริง อ่านคู่กับ [`STUDY-EXPLAIN.md`](STUDY-EXPLAIN.md) หากอยากรู้ความหมายของแต่ละคำศัพท์ครับ
 
 ---
 
-## ด่านที่ 1: ฐานข้อมูลด้วย DBeaver (0 บรรทัด SQL)
+## เตรียมตัวก่อนเริ่ม (สร้างโฟลเดอร์โปรเจกต์)
 
-1. สร้าง Database ชื่อ `node-jwt` (Charset `utf8mb4` / `utf8mb4_unicode_ci`).
-2. คลิกขวา **Tables > Create New Table** สร้าง 3 ตาราง:
-   - **`users`**: `id` (`VARCHAR(36)` PK, Not Null), `username` (`VARCHAR(255)` Not Null), `password` (`VARCHAR(255)` Not Null), `role` (`VARCHAR(20)` Not Null, Default `'user1'`), `registered` (`DATETIME` Not Null, Default `CURRENT_TIMESTAMP`), `last_login` (`DATETIME`).
-   - **`categories`**: `id` (`INT` PK, Not Null, Auto Increment), `name` (`VARCHAR(100)` Not Null), `description` (`TEXT`).
-   - **`items`**: `id` (`VARCHAR(36)` PK, Not Null), `user_id` (`VARCHAR(36)` Not Null), `category_id` (`INT`), `title` (`VARCHAR(255)` Not Null), `description` (`TEXT`), `file_path` (`VARCHAR(255)`), `completed` (`TINYINT(1)` Default `0`), `created_at` (`DATETIME` Default `CURRENT_TIMESTAMP`).
-3. ในตาราง `items` เปิดแท็บ **Foreign Keys** ผูก 2 เส้น:
-   - `user_id -> users.id` (`ON DELETE CASCADE`)
-   - `category_id -> categories.id` (`ON DELETE SET NULL`)
-4. เปิดแท็บ **Data** ของ `categories` กด `(+)` ใส่หมวดหมู่ 3 แถวแล้วกด `Ctrl + S`.
-5. เปิดแท็บ **ER Diagram** ตรวจเส้นเชื่อม (เก็บข้อ 4.2) แล้วคลิกขวา DB เลือก **Generate SQL > DDL** เซฟเป็น `database/init.sql`.
+1. เปิด **PowerShell** (หรือ Terminal ใน VS Code) แล้วพิมพ์คำสั่งสร้างโฟลเดอร์หลักของโปรเจกต์:
+```powershell
+mkdir my-project
+cd my-project
+mkdir database
+code .
+```
+*(คำสั่ง `code .` จะเปิดโปรแกรม VS Code ขึ้นมาที่โฟลเดอร์ `my-project` อัตโนมัติ)*
 
 ---
 
-## ด่านที่ 2: Backend (5 ไฟล์สั้น)
+## ด่านที่ 1 สร้างฐานข้อมูลด้วย DBeaver (ไม่ต้องเขียนโค้ด SQL เอง)
 
-ติดตั้งครั้งเดียว:
-```bash
-mkdir backend && cd backend && npm init -y
+### 1.1 เชื่อมต่อ DBeaver กับ MariaDB (หรือ MySQL)
+1. เปิดโปรแกรม **DBeaver** > คลิกเมนู **Database** > **New Database Connection**.
+2. เลือก **MariaDB** (หรือ MySQL หากเครื่องใช้ MySQL) > กด **Next**.
+3. กรอกข้อมูล:
+   - **Server Host**: `localhost`
+   - **Port**: `3306`
+   - **Username**: `root`
+   - **Password**: `1234` (และติ๊ก `Save password`)
+4. *(ถ้าใช้ MySQL 8 แล้วกด Test Connection ไม่ผ่าน)* ให้คลิกแท็บ **Driver properties** > หา `allowPublicKeyRetrieval` เปลี่ยนเป็น `TRUE` และ `useSSL` เปลี่ยนเป็น `FALSE`.
+5. กด **Test Connection ...** ให้ขึ้นสีเขียวว่า `Connected` แล้วกด **Finish**.
+
+### 1.2 สร้างฐานข้อมูล `node-jwt`
+1. ในแถบซ้ายมือ (Connections) คลิกขวาที่ **Databases** > เลือก **Create New Database**.
+2. ช่อง **Database Name**: พิมพ์ `node-jwt`
+3. ช่อง **Charset**: เลือก `utf8mb4`
+4. ช่อง **Collation**: เลือก `utf8mb4_unicode_ci`
+5. กดปุ่ม **OK**.
+
+### 1.3 สร้างตารางที่ 1 `categories` (หมวดหมู่งาน)
+1. ดับเบิลคลิกเปิดฐานข้อมูล `node-jwt` > คลิกขวาที่โฟลเดอร์ **Tables** > เลือก **Create New Table**.
+2. ช่อง **Table Name** ด้านบนพิมพ์: `categories`.
+3. คลิกขวาในตารางว่างของแท็บ **Columns** > เลือก **Create New Column** เพิ่มทีละคอลัมน์ (กด OK หลังจบแต่ละตัว):
+   - **ตัวที่ 1**: Name `id`, Type `INT`, ติ๊ก **Not Null**, ติ๊ก **Auto Increment**
+   - **ตัวที่ 2**: Name `name`, Type `VARCHAR`, Length `100`, ติ๊ก **Not Null**
+   - **ตัวที่ 3**: Name `description`, Type `TEXT`, ไม่ต้องติ๊ก Not Null
+4. คลิกขวาที่แถว `id` > เลือก **Create New Constraint** > เลือก **Primary Key** > กด **OK**.
+5. กด **Save (`Ctrl + S`)** ด้านล่างขวา > กดปุ่ม **Persist**.
+
+### 1.4 สร้างตารางที่ 2 `users` (ผู้ใช้งาน)
+1. คลิกขวาที่ **Tables** > **Create New Table** > ตั้งชื่อ: `users`.
+2. คลิกขวาเพิ่มคอลัมน์ทีละตัว:
+   - **`id`**: Type `VARCHAR`, Length `36`, ติ๊ก **Not Null**
+   - **`username`**: Type `VARCHAR`, Length `255`, ติ๊ก **Not Null**
+   - **`password`**: Type `VARCHAR`, Length `255`, ติ๊ก **Not Null**
+   - **`role`**: Type `VARCHAR`, Length `20`, ติ๊ก **Not Null**, Default Value ใส่ `'user1'`
+   - **`registered`**: Type `DATETIME`, ติ๊ก **Not Null**, Default Value ใส่ `CURRENT_TIMESTAMP`
+   - **`last_login`**: Type `DATETIME`, ไม่ต้องติ๊ก Not Null (ปล่อย NULL)
+3. คลิกขวาที่แถว `id` > **Create New Constraint** > **Primary Key** > **OK**.
+4. กด **Save (`Ctrl + S`)** > กด **Persist**.
+
+### 1.5 สร้างตารางที่ 3 `items` (รายการงาน) และผูก Foreign Key
+1. คลิกขวาที่ **Tables** > **Create New Table** > ตั้งชื่อ: `items`.
+2. คลิกขวาเพิ่มคอลัมน์ทีละตัว:
+   - **`id`**: Type `VARCHAR`, Length `36`, ติ๊ก **Not Null**
+   - **`user_id`**: Type `VARCHAR`, Length `36`, ติ๊ก **Not Null**
+   - **`category_id`**: Type `INT`, **ไม่ต้องติ๊ก Not Null** (สำคัญมาก เพราะเผื่อผู้ใช้ไม่เลือกหมวดหมู่)
+   - **`title`**: Type `VARCHAR`, Length `255`, ติ๊ก **Not Null**
+   - **`description`**: Type `TEXT`, ไม่ต้องติ๊ก Not Null
+   - **`file_path`**: Type `VARCHAR`, Length `255`, ไม่ต้องติ๊ก Not Null
+   - **`completed`**: Type `TINYINT`, Default Value ใส่ `0`
+   - **`created_at`**: Type `DATETIME`, Default Value ใส่ `CURRENT_TIMESTAMP`
+3. คลิกขวาที่แถว `id` > **Create New Constraint** > **Primary Key** > **OK**.
+4. กดที่แท็บ **Foreign Keys** ด้านซ้าย > คลิกขวาเลือก **Create New Foreign Key** เพิ่ม 2 เส้น **(ต้องพิมพ์ชื่อในช่อง Name เสมอ ห้ามเว้นว่าง)**:
+   - **เส้นที่ 1**: ช่อง Name พิมพ์ `fk_items_user`, Reference Table เลือก `users`, จับคู่ `user_id` กับ `id`, ช่อง **On Delete** เลือก `CASCADE`, กด **OK**.
+   - **เส้นที่ 2**: ช่อง Name พิมพ์ `fk_items_category`, Reference Table เลือก `categories`, จับคู่ `category_id` กับ `id`, ช่อง **On Delete** เลือก `SET NULL`, กด **OK**.
+5. กด **Save (`Ctrl + S`)** > กด **Persist**.
+
+### 1.6 เติมข้อมูลหมวดหมู่, ตรวจ ER Diagram, และเซฟ `database/init.sql`
+1. ดับเบิลคลิกตาราง `categories` > แท็บ **Data** > กดปุ่ม `(+)` ด้านล่าง เพิ่ม 3 แถวในช่อง `name`: `งานด่วน`, `งานธรรมดา`, `งานพิเศษ` > กด `Ctrl + S`.
+2. คลิกขวาที่ `node-jwt` > **Refresh (`F5`)** > ดับเบิลคลิก `node-jwt` > แท็บ **ER Diagram** เพื่อตรวจว่ามีเส้นเชื่อมครบ 3 ตาราง.
+3. กด `Ctrl` ค้างไว้แล้วคลิกเลือกทั้ง 3 ตาราง (`categories`, `items`, `users`) > คลิกขวาเลือก **Generate SQL > DDL** > กด **Copy**.
+4. นำมาสร้างเป็นไฟล์ `database/init.sql` ใน VS Code โดยเติม 2 บรรทัดนี้ไว้บนสุด:
+```sql
+CREATE DATABASE IF NOT EXISTS `node-jwt` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `node-jwt`;
+-- (วางโค้ด DDL ที่ Copy มาไว้ต่อจากตรงนี้)
+```
+
+---
+
+## ด่านที่ 2 สร้างระบบ Backend (Node.js + Express)
+
+### 2.1 สร้างโฟลเดอร์และติดตั้งแพ็กเกจ
+เปิด Terminal ใน VS Code แล้วพิมพ์ทีละคำสั่ง:
+```powershell
+mkdir backend
+cd backend
+mkdir lib, middleware, routes, uploads, tests
+npm init -y
 npm install express cors mysql2 bcrypt jsonwebtoken multer
 npm install -D vitest supertest
 ```
-*(แก้ `package.json` เพิ่ม `"start": "node index.js"` และ `"test": "vitest run"`)*
 
-### 2.1 `backend/lib/db.js` (8 บรรทัด)
+เปิดไฟล์ `backend/package.json` แล้วแก้ส่วน `"scripts"` ให้มี 3 คำสั่งนี้:
+```json
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "test": "vitest run"
+  },
+```
+
+### 2.2 สร้างไฟล์ `backend/lib/db.js`
+**หน้าที่**: สร้างตัวเชื่อมต่อไปยังฐานข้อมูล MariaDB/MySQL
 ```js
 const mysql = require('mysql2/promise')
 
-module.exports = mysql.createPool({
+const db = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '1234',
   database: process.env.DB_NAME || 'node-jwt'
 })
+
+module.exports = db
 ```
 
-### 2.2 `backend/middleware/auth.js` (14 บรรทัด)
+### 2.3 สร้างไฟล์ `backend/middleware/auth.js`
+**หน้าที่**: ด่านตรวจบัตรผ่าน JWT Token ก่อนอนุญาตให้เข้า API
 ```js
 const jwt = require('jsonwebtoken')
+
 const JWT_SECRET = process.env.JWT_SECRET || 'secret123'
 
 function verifyToken(req, res, next) {
-  const token = req.headers.authorization?.split(' ')[1]
-  if (!token) return res.status(401).json({ status: 'error', message: 'กรุณาเข้าสู่ระบบ', data: null })
+  const authHeader = req.headers.authorization
+  const token = authHeader && authHeader.split(' ')[1]
+
+  if (!token) {
+    return res.status(401).json({ status: 'error', message: 'กรุณาเข้าสู่ระบบ', data: null })
+  }
+
   try {
     req.user = jwt.verify(token, JWT_SECRET)
     next()
@@ -71,240 +152,389 @@ function verifyToken(req, res, next) {
 module.exports = { verifyToken, JWT_SECRET }
 ```
 
-### 2.3 `backend/routes/auth.js` (~45 บรรทัด)
+### 2.4 สร้างไฟล์ `backend/routes/auth.js`
+**หน้าที่**: API สำหรับสมัครสมาชิก (`register`), เข้าสู่ระบบ (`login`), และดึงข้อมูลผู้ใช้ (`profile`)
 ```js
-const router = require('express').Router()
+const express = require('express')
 const crypto = require('crypto')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const db = require('../lib/db')
 const { verifyToken, JWT_SECRET } = require('../middleware/auth')
 
-// POST /api/register - body: { username, password, role }
+const router = express.Router()
+
+// POST /api/register | Body: { username, password, role }
 router.post('/register', async (req, res) => {
   const { username, password, role } = req.body
-  if (!username || !password) return res.status(400).json({ status: 'error', message: 'กรอกข้อมูลให้ครบ', data: null })
+  if (!username || !password) {
+    return res.status(400).json({ status: 'error', message: 'กรุณากรอกข้อมูลให้ครบ', data: null })
+  }
+
   try {
-    const [dup] = await db.query('SELECT id FROM users WHERE LOWER(username)=LOWER(?)', [username])
-    if (dup.length) return res.status(409).json({ status: 'error', message: 'ชื่อผู้ใช้ซ้ำ', data: null })
+    const [existing] = await db.query('SELECT id FROM users WHERE LOWER(username) = LOWER(?)', [username])
+    if (existing.length > 0) {
+      return res.status(409).json({ status: 'error', message: 'ชื่อผู้ใช้นี้ถูกใช้งานแล้ว', data: null })
+    }
+
     const id = crypto.randomUUID()
     const userRole = ['admin', 'user1', 'user2'].includes(role) ? role : 'user1'
-    await db.query('INSERT INTO users (id,username,password,role,registered) VALUES (?,?,?,?,NOW())', [
-      id, username, await bcrypt.hash(password, 10), userRole
-    ])
+    const hashedPassword = await bcrypt.hash(password, 10)
+
+    await db.query(
+      'INSERT INTO users (id, username, password, role, registered) VALUES (?, ?, ?, ?, NOW())',
+      [id, username, hashedPassword, userRole]
+    )
+
     res.status(201).json({ status: 'success', message: 'สมัครสมาชิกสำเร็จ', data: { id, username, role: userRole } })
   } catch {
     res.status(500).json({ status: 'error', message: 'เกิดข้อผิดพลาดในฐานข้อมูล', data: null })
   }
 })
 
-// POST /api/login - body: { username, password }
+// POST /api/login | Body: { username, password }
 router.post('/login', async (req, res) => {
   const { username, password } = req.body
-  if (!username || !password) return res.status(400).json({ status: 'error', message: 'กรอกข้อมูลให้ครบ', data: null })
+  if (!username || !password) {
+    return res.status(400).json({ status: 'error', message: 'กรุณากรอกข้อมูลให้ครบ', data: null })
+  }
+
   try {
-    const [rows] = await db.query('SELECT * FROM users WHERE username=?', [username])
-    const u = rows[0]
-    if (!u || !(await bcrypt.compare(password, u.password))) {
-      return res.status(401).json({ status: 'error', message: 'ชื่อผู้ใช้หรือรหัสผ่านผิด', data: null })
+    const [rows] = await db.query('SELECT * FROM users WHERE username = ?', [username])
+    const user = rows[0]
+
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ status: 'error', message: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง', data: null })
     }
-    const token = jwt.sign({ userId: u.id, username: u.username, role: u.role }, JWT_SECRET, { expiresIn: '2h' })
-    await db.query('UPDATE users SET last_login=NOW() WHERE id=?', [u.id])
-    res.json({ status: 'success', message: 'เข้าสู่ระบบสำเร็จ', data: { token, user: { id: u.id, username: u.username, role: u.role } } })
+
+    const payload = { userId: user.id, username: user.username, role: user.role }
+    const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '2h' })
+    await db.query('UPDATE users SET last_login = NOW() WHERE id = ?', [user.id])
+
+    res.json({
+      status: 'success',
+      message: 'เข้าสู่ระบบสำเร็จ',
+      data: { token, user: { id: user.id, username: user.username, role: user.role } }
+    })
   } catch {
     res.status(500).json({ status: 'error', message: 'เกิดข้อผิดพลาดในฐานข้อมูล', data: null })
   }
 })
 
-// GET /api/profile - header: Authorization Bearer <token>
+// GET /api/profile | Header: Authorization Bearer <token>
 router.get('/profile', verifyToken, (req, res) => {
-  res.json({ status: 'success', message: 'สำเร็จ', data: req.user })
+  res.json({ status: 'success', message: 'ยืนยันตัวตนสำเร็จ', data: req.user })
 })
 
 module.exports = router
 ```
 
-### 2.4 `backend/routes/items.js` (~75 บรรทัด — ครบ GET/POST/PUT/DELETE + Upload + Comment)
+### 2.5 สร้างไฟล์ `backend/routes/items.js`
+**หน้าที่**: API ดึงหมวดหมู่, ค้นหางาน, เพิ่มงานพร้อมแนบไฟล์, แก้ไขงาน, และลบงาน (แยกสิทธิ์ 3 ระดับ)
 ```js
-const router = require('express').Router()
+const express = require('express')
 const crypto = require('crypto')
 const path = require('path')
 const multer = require('multer')
 const db = require('../lib/db')
 const { verifyToken } = require('../middleware/auth')
 
-const upload = multer({
-  storage: multer.diskStorage({
-    destination: path.join(__dirname, '../uploads'),
-    filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
-  })
-})
+const router = express.Router()
 
-// GET /api/categories - ดึงหมวดหมู่ทั้งหมด
+const storage = multer.diskStorage({
+  destination: path.join(__dirname, '../uploads'),
+  filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname))
+})
+const upload = multer({ storage })
+
+// GET /api/categories | Header: Authorization Bearer <token>
 router.get('/categories', verifyToken, async (req, res) => {
   try {
     const [rows] = await db.query('SELECT * FROM categories ORDER BY id ASC')
-    res.json({ status: 'success', message: 'สำเร็จ', data: rows })
+    res.json({ status: 'success', message: 'ดึงข้อมูลหมวดหมู่สำเร็จ', data: rows })
   } catch {
-    res.status(500).json({ status: 'error', message: 'ดึงหมวดหมู่ไม่สำเร็จ', data: null })
+    res.status(500).json({ status: 'error', message: 'ไม่สามารถดึงข้อมูลหมวดหมู่ได้', data: null })
   }
 })
 
-// GET /api/items - query: ?search=&category_id=
+// GET /api/items | Query: ?search=...&category_id=...
 router.get('/items', verifyToken, async (req, res) => {
   const { search, category_id } = req.query
-  const where = [], params = []
-  if (search?.trim()) {
+  const where = []
+  const params = []
+
+  if (search && search.trim()) {
+    const kw = `%${search.trim()}%`
     where.push('(i.title LIKE ? OR i.description LIKE ?)')
-    params.push(`%${search.trim()}%`, `%${search.trim()}%`)
+    params.push(kw, kw)
   }
-  if (category_id?.trim()) {
+
+  if (category_id && category_id.trim()) {
     where.push('i.category_id = ?')
     params.push(category_id.trim())
   }
-  const wSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
+
+  const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''
+  const sql = `
+    SELECT i.*, u.username AS owner_name, c.name AS category_name
+    FROM items i
+    LEFT JOIN users u ON i.user_id = u.id
+    LEFT JOIN categories c ON i.category_id = c.id
+    ${whereSql}
+    ORDER BY i.created_at DESC
+  `
+
   try {
-    const [rows] = await db.query(
-      `SELECT i.*, u.username AS owner_name, c.name AS category_name
-       FROM items i LEFT JOIN users u ON i.user_id=u.id LEFT JOIN categories c ON i.category_id=c.id
-       ${wSql} ORDER BY i.created_at DESC`,
-      params
-    )
-    res.json({ status: 'success', message: 'สำเร็จ', data: rows })
+    const [rows] = await db.query(sql, params)
+    res.json({ status: 'success', message: 'ดึงข้อมูลรายการสำเร็จ', data: rows })
   } catch {
-    res.status(500).json({ status: 'error', message: 'ดึงข้อมูลไม่สำเร็จ', data: null })
+    res.status(500).json({ status: 'error', message: 'ไม่สามารถดึงข้อมูลรายการได้', data: null })
   }
 })
 
-// POST /api/items - body(multipart): title, description, category_id, file
+// POST /api/items | Body (multipart/form-data): title, description, category_id, file
 router.post('/items', verifyToken, upload.single('file'), async (req, res) => {
   const { title, description, category_id } = req.body
-  if (!title?.trim()) return res.status(400).json({ status: 'error', message: 'กรุณากรอกหัวข้อ', data: null })
+  if (!title || !title.trim()) {
+    return res.status(400).json({ status: 'error', message: 'กรุณากรอกหัวข้อรายการ', data: null })
+  }
+
   const id = crypto.randomUUID()
   const filePath = req.file ? `/uploads/${req.file.filename}` : null
+
   try {
     await db.query(
-      'INSERT INTO items (id,user_id,category_id,title,description,file_path,completed,created_at) VALUES (?,?,?,?,?,?,0,NOW())',
+      'INSERT INTO items (id, user_id, category_id, title, description, file_path, completed, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, NOW())',
       [id, req.user.userId, category_id || null, title.trim(), description || '', filePath]
     )
     res.status(201).json({ status: 'success', message: 'บันทึกข้อมูลสำเร็จ', data: { id, file_path: filePath } })
   } catch {
-    res.status(500).json({ status: 'error', message: 'เพิ่มข้อมูลไม่สำเร็จ', data: null })
+    res.status(500).json({ status: 'error', message: 'ไม่สามารถเพิ่มรายการได้', data: null })
   }
 })
 
-// PUT /api/items/:id - path: id | body(multipart): title, description, category_id, completed, file
+// PUT /api/items/:id | Path: id | Body: title, description, category_id, completed, file
 router.put('/items/:id', verifyToken, upload.single('file'), async (req, res) => {
   const { title, description, category_id, completed } = req.body
-  if (!title?.trim()) return res.status(400).json({ status: 'error', message: 'กรุณากรอกหัวข้อ', data: null })
-  const done = ['true', true, '1', 1].includes(completed) ? 1 : 0
-  const params = [title.trim(), description || '', category_id || null, done]
+  if (!title || !title.trim()) {
+    return res.status(400).json({ status: 'error', message: 'กรุณากรอกหัวข้อรายการ', data: null })
+  }
+
+  const completedVal = ['true', true, '1', 1].includes(completed) ? 1 : 0
+  const params = [title.trim(), description || '', category_id || null, completedVal]
   const fileSql = req.file ? ', file_path = ?' : ''
-  if (req.file) params.push(`/uploads/${req.file.filename}`)
+  if (req.file) {
+    params.push(`/uploads/${req.file.filename}`)
+  }
+
   params.push(req.params.id)
   const ownerSql = req.user.role === 'admin' ? '' : 'AND user_id = ?'
-  if (req.user.role !== 'admin') params.push(req.user.userId)
+  if (req.user.role !== 'admin') {
+    params.push(req.user.userId)
+  }
+
   try {
-    const [r] = await db.query(`UPDATE items SET title=?, description=?, category_id=?, completed=? ${fileSql} WHERE id=? ${ownerSql}`, params)
-    if (!r.affectedRows) return res.status(404).json({ status: 'error', message: 'ไม่พบข้อมูลหรือไม่มีสิทธิ์', data: null })
-    res.json({ status: 'success', message: 'อัปเดตสำเร็จ', data: null })
+    const [result] = await db.query(
+      `UPDATE items SET title = ?, description = ?, category_id = ?, completed = ? ${fileSql} WHERE id = ? ${ownerSql}`,
+      params
+    )
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ status: 'error', message: 'ไม่พบรายการหรือไม่มีสิทธิ์แก้ไข', data: null })
+    }
+    res.json({ status: 'success', message: 'อัปเดตรายการสำเร็จ', data: null })
   } catch {
-    res.status(500).json({ status: 'error', message: 'แก้ไขไม่สำเร็จ', data: null })
+    res.status(500).json({ status: 'error', message: 'ไม่สามารถแก้ไขรายการได้', data: null })
   }
 })
 
-// DELETE /api/items/:id - path: id (user2 ถูกบล็อก 403)
+// DELETE /api/items/:id | Path: id (user2 ถูกบล็อกด้วย 403)
 router.delete('/items/:id', verifyToken, async (req, res) => {
-  if (req.user.role === 'user2') return res.status(403).json({ status: 'error', message: 'สิทธิ์ user2 ห้ามลบ', data: null })
+  if (req.user.role === 'user2') {
+    return res.status(403).json({ status: 'error', message: 'สิทธิ์ user2 ไม่อนุญาตให้ลบข้อมูล', data: null })
+  }
+
   const isAdmin = req.user.role === 'admin'
-  const sql = isAdmin ? 'DELETE FROM items WHERE id=?' : 'DELETE FROM items WHERE id=? AND user_id=?'
+  const sql = isAdmin ? 'DELETE FROM items WHERE id = ?' : 'DELETE FROM items WHERE id = ? AND user_id = ?'
   const params = isAdmin ? [req.params.id] : [req.params.id, req.user.userId]
+
   try {
-    const [r] = await db.query(sql, params)
-    if (!r.affectedRows) return res.status(404).json({ status: 'error', message: 'ไม่พบข้อมูลหรือไม่มีสิทธิ์ลบ', data: null })
+    const [result] = await db.query(sql, params)
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ status: 'error', message: 'ไม่พบรายการหรือไม่มีสิทธิ์ลบ', data: null })
+    }
     res.json({ status: 'success', message: 'ลบรายการสำเร็จ', data: null })
   } catch {
-    res.status(500).json({ status: 'error', message: 'ลบไม่สำเร็จ', data: null })
+    res.status(500).json({ status: 'error', message: 'ไม่สามารถลบรายการได้', data: null })
   }
 })
 
 module.exports = router
 ```
 
-### 2.5 `backend/index.js` (18 บรรทัด)
+### 2.6 สร้างไฟล์ `backend/index.js`
+**หน้าที่**: ไฟล์หลักสำหรับเปิดเซิร์ฟเวอร์ Express บนพอร์ต `3000`
 ```js
 const express = require('express')
 const cors = require('cors')
 const path = require('path')
+const authRoutes = require('./routes/auth')
+const itemRoutes = require('./routes/items')
 
 const app = express()
+const PORT = 3000
+
 app.use(cors())
 app.use(express.json())
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')))
-app.use('/api', require('./routes/auth'))
-app.use('/api', require('./routes/items'))
-app.use((req, res) => res.status(404).json({ status: 'error', message: 'ไม่พบ API', data: null }))
 
-if (require.main === module) app.listen(3000, () => console.log('Server running on http://localhost:3000'))
+app.use('/api', authRoutes)
+app.use('/api', itemRoutes)
+
+app.use((req, res) => {
+  res.status(404).json({ status: 'error', message: 'ไม่พบ API เส้นทางนี้', data: null })
+})
+
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`))
+}
+
 module.exports = app
 ```
 
+### เช็กผลด่านที่ 2 (ต้องผ่านก่อนไปด่านที่ 3)
+ในโฟลเดอร์ `backend` พิมพ์:
+```powershell
+npm start
+```
+**ผลที่ต้องเห็น**: `Server running on http://localhost:3000` (เปิดหน้าต่าง Terminal นี้ทิ้งไว้เลยครับ)
+
 ---
 
-## ด่านที่ 3: Frontend (7 ไฟล์สั้น)
+## ด่านที่ 3 สร้างระบบ Frontend (Vue 3 + Pinia + Router)
 
-ติดตั้งครั้งเดียว (`npm create vue@latest frontend` เลือก Pinia + Router, แล้วลง Playwright):
-*(อย่าลืมแก้ `src/main.js` ให้ `import './assets/main.css'`)*
+### 3.1 สร้างโปรเจกต์ Frontend ด้วยคำสั่งสำเร็จรูป
+เปิด Terminal **ช่องใหม่** ที่โฟลเดอร์หลัก `my-project` แล้วพิมพ์:
+```powershell
+npm create vue@latest frontend
+```
+เมื่อระบบถามตัวเลือก ให้ตอบตามนี้ทีละข้อ:
+- **TypeScript?** -> `No`
+- **JSX Support?** -> `No`
+- **Vue Router?** -> **`Yes`** (กดลูกศร/Space เลือก)
+- **Pinia?** -> **`Yes`**
+- **Vitest?** -> `No`
+- **End-to-End Testing?** -> `No` (หรือเลือก `Playwright` ก็ได้)
+- **ESLint / Prettier?** -> `No`
 
-### 3.1 `frontend/src/assets/main.css` (28 บรรทัด — Responsive ครบ)
+จากนั้นเข้าไปลงแพ็กเกจ:
+```powershell
+cd frontend
+npm install
+```
+
+### 3.2 ปรับไฟล์เริ่มต้น 3 ไฟล์ให้สะอาด
+1. เปิด `frontend/index.html` แก้ `<title>Vite App</title>` เป็น `<title>ระบบบริหารจัดการงาน</title>`.
+2. เปิด `frontend/src/App.vue` ลบของเดิมทั้งหมด แล้วใส่แค่ 6 บรรทัดนี้:
+```vue
+<script setup>
+import { RouterView } from 'vue-router'
+</script>
+
+<template>
+  <RouterView />
+</template>
+```
+3. เปิด `frontend/src/main.js` ตรวจให้แน่ใจว่ามีบรรทัด `import './assets/main.css'` อยู่ด้านบน:
+```js
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import App from './App.vue'
+import router from './router'
+import './assets/main.css'
+
+createApp(App).use(createPinia()).use(router).mount('#app')
+```
+
+### 3.3 แก้ไข `frontend/src/assets/main.css`
+**หน้าที่**: ตกแต่งหน้าเว็บให้สวยและยืดหดตามจอมือถือ/คอมพิวเตอร์ (Responsive)
 ```css
 * { box-sizing: border-box; font-family: system-ui, sans-serif; }
 body { margin: 0; background: #f1f5f9; color: #1e293b; }
-.container { max-width: 1100px; width: 92%; margin: 24px auto; }
-.auth-box { max-width: 420px; width: 92%; margin: 60px auto; }
-.card { background: #fff; padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 16px; }
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.container { max-width: 1100px; width: 92%; margin: 20px auto; }
+.auth-box { max-width: 400px; width: 92%; margin: 60px auto; }
+.card { background: #fff; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px #0001; margin-bottom: 14px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stats .card { text-align: center; font-size: 14px; }
+.stats b { display: block; font-size: 22px; margin-top: 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .between { justify-content: space-between; }
-@media (max-width: 640px) { .row { flex-direction: column; align-items: stretch; } }
-.input { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 10px; }
-.btn { padding: 9px 16px; border: none; border-radius: 6px; background: #0d6efd; color: #fff; font-weight: 600; cursor: pointer; }
+@media (max-width: 640px) { .row { flex-direction: column; align-items: stretch; } .stats { grid-template-columns: 1fr; } }
+.input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 10px; }
+.btn { padding: 8px 14px; border: none; border-radius: 6px; background: #0d6efd; color: #fff; font-weight: 600; cursor: pointer; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-red { background: #dc3545; }
 .btn-green { background: #198754; }
 .btn-gray { background: #6c757d; }
-.alert { padding: 10px 14px; border-radius: 6px; background: #f8d7da; color: #842029; margin-bottom: 12px; }
+.alert { padding: 10px 12px; border-radius: 6px; background: #f8d7da; color: #842029; margin-bottom: 12px; }
 .alert-ok { background: #d1e7dd; color: #0f5132; }
-.badge { padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #dbeafe; color: #1d4ed8; }
+.notice { padding: 10px 12px; border-radius: 6px; background: #eff6ff; color: #1e40af; margin-bottom: 12px; font-size: 13px; }
+.badge { padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.badge-cat { background: #e0f2fe; color: #0369a1; }
+.badge-done { background: #dcfce7; color: #166534; }
+.badge-wait { background: #fef3c7; color: #92400e; }
 .role-admin { background: #1e293b; color: #fff; }
 .role-user1 { border-left: 5px solid #0d6efd; }
 .role-user2 { border-left: 5px solid #198754; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
+th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
+th { background: #f8fafc; }
 ```
 
-### 3.2 `frontend/src/api.js` (18 บรรทัด — แนบ Token + แปลงรหัส Error)
+### 3.4 สร้างไฟล์ `frontend/src/api.js`
+**หน้าที่**: ตัวกลางยิงคำขอไปหา Backend พร้อมแนบ Token และแปลรหัส Error เป็นภาษาไทยให้อัตโนมัติ
 ```js
-const API = 'http://localhost:3000/api'
-const ERR = { 400: 'ข้อมูลไม่ถูกต้อง', 401: 'กรุณาเข้าสู่ระบบใหม่', 403: 'ไม่มีสิทธิ์ใช้งานส่วนนี้', 404: 'ไม่พบข้อมูล', 409: 'ข้อมูลซ้ำ', 500: 'เซิร์ฟเวอร์ขัดข้อง' }
+const API_URL = 'http://localhost:3000/api'
 
-export async function api(path, opt = {}) {
+const STATUS_MESSAGES = {
+  400: 'ข้อมูลที่ส่งไม่ถูกต้อง',
+  401: 'กรุณาเข้าสู่ระบบใหม่อีกครั้ง',
+  403: 'คุณไม่มีสิทธิ์ใช้งานส่วนนี้',
+  404: 'ไม่พบข้อมูลที่ต้องการ',
+  409: 'ข้อมูลนี้มีอยู่ในระบบแล้ว',
+  500: 'เกิดข้อผิดพลาดภายในเซิร์ฟเวอร์'
+}
+
+export async function api(path, options = {}) {
   const token = localStorage.getItem('token')
-  const headers = { ...opt.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) }
-  let body = opt.body
+  const headers = { ...options.headers }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  let body = options.body
   if (body && !(body instanceof FormData)) {
     headers['Content-Type'] = 'application/json'
     body = JSON.stringify(body)
   }
-  const res = await fetch(API + path, { ...opt, headers, body }).catch(() => {
-    throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')
-  })
+
+  let res
+  try {
+    res = await fetch(API_URL + path, { ...options, headers, body })
+  } catch {
+    throw new Error('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้')
+  }
+
   const data = await res.json().catch(() => null)
-  if (!res.ok) throw new Error(data?.message || ERR[res.status] || `Error ${res.status}`)
+  if (!res.ok) {
+    throw new Error(data?.message || STATUS_MESSAGES[res.status] || `เกิดข้อผิดพลาด (${res.status})`)
+  }
   return data
 }
 ```
 
-### 3.3 `frontend/src/stores/auth.js` (22 บรรทัด)
+### 3.5 สร้างไฟล์ `frontend/src/stores/auth.js`
+**หน้าที่**: เก็บ Token และข้อมูลผู้ใช้ส่วนกลางด้วย Pinia + `localStorage`
 ```js
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
@@ -313,6 +543,7 @@ import { api } from '../api'
 export const useAuthStore = defineStore('auth', () => {
   const token = ref(localStorage.getItem('token') || '')
   const user = ref(JSON.parse(localStorage.getItem('user') || 'null'))
+
   const isAuthenticated = computed(() => !!token.value)
   const userRole = computed(() => user.value?.role || 'user1')
 
@@ -323,14 +554,24 @@ export const useAuthStore = defineStore('auth', () => {
     localStorage.setItem('token', res.data.token)
     localStorage.setItem('user', JSON.stringify(res.data.user))
   }
-  const register = (username, password, role) => api('/register', { method: 'POST', body: { username, password, role } })
-  const logout = () => { token.value = ''; user.value = null; localStorage.clear() }
+
+  function register(username, password, role = 'user1') {
+    return api('/register', { method: 'POST', body: { username, password, role } })
+  }
+
+  function logout() {
+    token.value = ''
+    user.value = null
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+  }
 
   return { token, user, isAuthenticated, userRole, login, register, logout }
 })
 ```
 
-### 3.4 `frontend/src/router/index.js` (26 บรรทัด — แยก 3 URL + กันข้ามสิทธิ์)
+### 3.6 แก้ไขไฟล์ `frontend/src/router/index.js`
+**หน้าที่**: แยกหน้าจอ 3 เส้นทาง (`/admin`, `/officer`, `/staff`) และป้องกันคนแอบเข้าหน้าข้ามสิทธิ์
 ```js
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -338,106 +579,175 @@ import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import DashboardView from '../views/DashboardView.vue'
 
-const homeOf = (r) => (r === 'admin' ? '/admin' : r === 'user2' ? '/staff' : '/officer')
+function homeByRole(role) {
+  if (role === 'admin') return '/admin'
+  if (role === 'user2') return '/staff'
+  return '/officer'
+}
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/login', name: 'Login', component: LoginView },
     { path: '/register', name: 'Register', component: RegisterView },
-    { path: '/admin', component: DashboardView, meta: { auth: true, role: 'admin' } },
-    { path: '/officer', component: DashboardView, meta: { auth: true, role: 'user1' } },
-    { path: '/staff', component: DashboardView, meta: { auth: true, role: 'user2' } },
+    { path: '/admin', component: DashboardView, meta: { requiresAuth: true, role: 'admin' } },
+    { path: '/officer', component: DashboardView, meta: { requiresAuth: true, role: 'user1' } },
+    { path: '/staff', component: DashboardView, meta: { requiresAuth: true, role: 'user2' } },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })
 
 router.beforeEach((to) => {
   const auth = useAuthStore()
-  if (to.path === '/') return auth.isAuthenticated ? homeOf(auth.userRole) : '/login'
-  if (to.meta.auth && !auth.isAuthenticated) return '/login'
-  if ((to.name === 'Login' || to.name === 'Register') && auth.isAuthenticated) return homeOf(auth.userRole)
-  if (to.meta.role && to.meta.role !== auth.userRole) return homeOf(auth.userRole)
+
+  if (to.path === '/') {
+    return auth.isAuthenticated ? homeByRole(auth.userRole) : '/login'
+  }
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+    return '/login'
+  }
+  if ((to.name === 'Login' || to.name === 'Register') && auth.isAuthenticated) {
+    return homeByRole(auth.userRole)
+  }
+  if (to.meta.role && to.meta.role !== auth.userRole) {
+    return homeByRole(auth.userRole)
+  }
 })
 
 export default router
 ```
 
-### 3.5 `frontend/src/views/LoginView.vue` (36 บรรทัด)
+### 3.7 สร้างไฟล์ `frontend/src/views/LoginView.vue`
+**หน้าที่**: หน้าจอเข้าสู่ระบบ
 ```vue
 <script setup>
 import { ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
-const username = ref(''), password = ref(''), err = ref('')
-const auth = useAuthStore(), router = useRouter()
+const username = ref('')
+const password = ref('')
+const errorMessage = ref('')
 
-async function submit() {
-  err.value = ''
-  if (!username.value.trim() || !password.value) return (err.value = 'กรอกชื่อผู้ใช้และรหัสผ่าน')
+const authStore = useAuthStore()
+const router = useRouter()
+
+async function handleLogin() {
+  errorMessage.value = ''
+  if (!username.value.trim() || !password.value) {
+    errorMessage.value = 'กรุณากรอกชื่อผู้ใช้และรหัสผ่าน'
+    return
+  }
+
   try {
-    await auth.login(username.value.trim(), password.value)
+    await authStore.login(username.value.trim(), password.value)
     router.push('/')
-  } catch (e) { err.value = e.message }
+  } catch (err) {
+    errorMessage.value = err.message
+  }
 }
 </script>
+
 <template>
-  <div class="auth-box"><div class="card">
-    <h2>เข้าสู่ระบบ</h2>
-    <form @submit.prevent="submit">
-      <input id="username" v-model="username" class="input" placeholder="ชื่อผู้ใช้" />
-      <input id="password" v-model="password" class="input" type="password" placeholder="รหัสผ่าน" />
-      <div v-if="err" class="alert">{{ err }}</div>
-      <button class="btn" style="width:100%">เข้าสู่ระบบ (Login)</button>
-    </form>
-    <p><RouterLink to="/register">สมัครสมาชิกที่นี่</RouterLink></p>
-  </div></div>
+  <div class="auth-box">
+    <div class="card">
+      <h2 style="text-align: center; margin-top: 0">TaskOps | เข้าสู่ระบบ</h2>
+      <form @submit.prevent="handleLogin">
+        <label>ชื่อผู้ใช้</label>
+        <input id="username" v-model="username" class="input" placeholder="กรอกชื่อผู้ใช้" />
+
+        <label>รหัสผ่าน</label>
+        <input id="password" v-model="password" class="input" type="password" placeholder="กรอกรหัสผ่าน" />
+
+        <div v-if="errorMessage" class="alert">{{ errorMessage }}</div>
+        <button type="submit" class="btn" style="width: 100%">เข้าสู่ระบบ (Login)</button>
+      </form>
+      <p style="text-align: center; margin-bottom: 0">
+        ยังไม่มีบัญชี? <RouterLink to="/register">สมัครสมาชิกที่นี่</RouterLink>
+      </p>
+    </div>
+  </div>
 </template>
 ```
 
-### 3.6 `frontend/src/views/RegisterView.vue` (42 บรรทัด)
+### 3.8 สร้างไฟล์ `frontend/src/views/RegisterView.vue`
+**หน้าที่**: หน้าจอสมัครสมาชิกพร้อม Validate และตัวเลือกสิทธิ์ 3 ระดับ
 ```vue
 <script setup>
 import { ref } from 'vue'
 import { useRouter, RouterLink } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
-const f = ref({ username: '', password: '', confirm: '', role: 'user1' }), err = ref('')
-const auth = useAuthStore(), router = useRouter()
+const form = ref({
+  username: '',
+  password: '',
+  confirm: '',
+  role: 'user1'
+})
+const errorMessage = ref('')
 
-async function submit() {
-  err.value = ''
-  if (f.value.username.trim().length < 3) return (err.value = 'ชื่อผู้ใช้อย่างน้อย 3 ตัวอักษร')
-  if (f.value.password.length < 4) return (err.value = 'รหัสผ่านอย่างน้อย 4 ตัวอักษร')
-  if (f.value.password !== f.value.confirm) return (err.value = 'รหัสผ่านไม่ตรงกัน')
+const authStore = useAuthStore()
+const router = useRouter()
+
+async function handleRegister() {
+  errorMessage.value = ''
+  if (form.value.username.trim().length < 3) {
+    errorMessage.value = 'ชื่อผู้ใช้ต้องมีอย่างน้อย 3 ตัวอักษร'
+    return
+  }
+  if (form.value.password.length < 4) {
+    errorMessage.value = 'รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร'
+    return
+  }
+  if (form.value.password !== form.value.confirm) {
+    errorMessage.value = 'รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน'
+    return
+  }
+
   try {
-    await auth.register(f.value.username.trim(), f.value.password, f.value.role)
+    await authStore.register(form.value.username.trim(), form.value.password, form.value.role)
+    alert('สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ')
     router.push('/login')
-  } catch (e) { err.value = e.message }
+  } catch (err) {
+    errorMessage.value = err.message
+  }
 }
 </script>
+
 <template>
-  <div class="auth-box"><div class="card">
-    <h2>สมัครสมาชิก</h2>
-    <form @submit.prevent="submit">
-      <input v-model="f.username" class="input" placeholder="ชื่อผู้ใช้ (อย่างน้อย 3 ตัว)" required />
-      <input v-model="f.password" class="input" type="password" placeholder="รหัสผ่าน (อย่างน้อย 4 ตัว)" required />
-      <input v-model="f.confirm" class="input" type="password" placeholder="ยืนยันรหัสผ่าน" required />
-      <select v-model="f.role" class="input">
-        <option value="user1">เจ้าหน้าที่ปฏิบัติการ (User 1)</option>
-        <option value="user2">พนักงานทั่วไป (User 2)</option>
-        <option value="admin">ผู้ดูแลระบบ (Admin)</option>
-      </select>
-      <div v-if="err" class="alert">{{ err }}</div>
-      <button class="btn" style="width:100%">สมัครสมาชิก</button>
-    </form>
-    <p><RouterLink to="/login">เข้าสู่ระบบ</RouterLink></p>
-  </div></div>
+  <div class="auth-box">
+    <div class="card">
+      <h2 style="text-align: center; margin-top: 0">TaskOps | สมัครสมาชิก</h2>
+      <form @submit.prevent="handleRegister">
+        <label>ชื่อผู้ใช้</label>
+        <input v-model="form.username" class="input" placeholder="อย่างน้อย 3 ตัวอักษร" required />
+
+        <label>รหัสผ่าน</label>
+        <input v-model="form.password" class="input" type="password" placeholder="อย่างน้อย 4 ตัวอักษร" required />
+
+        <label>ยืนยันรหัสผ่าน</label>
+        <input v-model="form.confirm" class="input" type="password" placeholder="กรอกรหัสผ่านอีกครั้ง" required />
+
+        <label>ระดับผู้ใช้งาน (Role)</label>
+        <select v-model="form.role" class="input">
+          <option value="user1">เจ้าหน้าที่ปฏิบัติการ (User 1)</option>
+          <option value="user2">พนักงานทั่วไป (User 2)</option>
+          <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+        </select>
+
+        <div v-if="errorMessage" class="alert">{{ errorMessage }}</div>
+        <button type="submit" class="btn" style="width: 100%">สมัครสมาชิก</button>
+      </form>
+      <p style="text-align: center; margin-bottom: 0">
+        มีบัญชีอยู่แล้ว? <RouterLink to="/login">เข้าสู่ระบบ</RouterLink>
+      </p>
+    </div>
+  </div>
 </template>
 ```
 
-### 3.7 `frontend/src/views/DashboardView.vue` (~90 บรรทัด — ครบทุกความสามารถตามเกณฑ์)
+### 3.9 สร้างไฟล์ `frontend/src/views/DashboardView.vue`
+**หน้าที่**: หน้าหลักจัดการข้อมูล (เพิ่ม + แนบไฟล์ + ค้นหา + กรองหมวดหมู่ + แก้ไข + ลบ + แบ่งหน้า + แยกหน้าตา 3 สิทธิ์)
 ```vue
 <script setup>
 import { ref, computed, onMounted } from 'vue'
@@ -445,140 +755,279 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { api } from '../api'
 
-const auth = useAuthStore(), router = useRouter()
-const profile = ref(null), cats = ref([]), items = ref([]), ok = ref(''), err = ref('')
-const search = ref(''), filterCat = ref(''), page = ref(1), pageSize = 5
-const form = ref({ title: '', description: '', category_id: '', file: null }), edit = ref(null)
+const authStore = useAuthStore()
+const router = useRouter()
+
+const profile = ref(null)
+const categories = ref([])
+const items = ref([])
+const okMessage = ref('')
+const errorMessage = ref('')
+
+const search = ref('')
+const filterCat = ref('')
+const page = ref(1)
+const pageSize = 5
+
+const form = ref({ title: '', description: '', category_id: '', file: null })
+const showForm = ref(false)
+const edit = ref(null)
+const roleMap = { admin: 'ผู้ดูแลระบบ (ADMIN)', user1: 'เจ้าหน้าที่ (OFFICER)', user2: 'พนักงาน (STAFF)' }
 
 const totalPages = computed(() => Math.max(1, Math.ceil(items.value.length / pageSize)))
-const paged = computed(() => items.value.slice((page.value - 1) * pageSize, page.value * pageSize))
-const canManage = (it) => profile.value?.role === 'admin' || it.user_id === profile.value?.userId
-const toFD = (o) => { const fd = new FormData(); Object.entries(o).forEach(([k, v]) => v != null && fd.append(k, v)); return fd }
+const pagedItems = computed(() => items.value.slice((page.value - 1) * pageSize, page.value * pageSize))
 
-async function load() {
-  const q = new URLSearchParams()
-  if (search.value.trim()) q.append('search', search.value.trim())
-  if (filterCat.value) q.append('category_id', filterCat.value)
-  items.value = (await api(`/items?${q}`)).data
-  page.value = 1
+function canManage(item) {
+  return profile.value?.role === 'admin' || item.user_id === profile.value?.userId
 }
+
+function toFormData(obj) {
+  const fd = new FormData()
+  for (const [key, val] of Object.entries(obj)) {
+    if (val !== null && val !== undefined) {
+      fd.append(key, val)
+    }
+  }
+  return fd
+}
+
+async function fetchItems() {
+  errorMessage.value = ''
+  try {
+    const q = new URLSearchParams()
+    if (search.value.trim()) q.append('search', search.value.trim())
+    if (filterCat.value) q.append('category_id', filterCat.value)
+    const res = await api(`/items?${q}`)
+    items.value = res.data
+    page.value = 1
+  } catch (err) {
+    errorMessage.value = err.message
+  }
+}
+
 onMounted(async () => {
   try {
     profile.value = (await api('/profile')).data
-    cats.value = (await api('/categories')).data
-    await load()
-  } catch (e) { err.value = e.message }
+    categories.value = (await api('/categories')).data
+    await fetchItems()
+  } catch (err) {
+    errorMessage.value = err.message
+  }
 })
-async function createItem() {
-  err.value = ''
+
+async function handleCreate() {
+  errorMessage.value = ''
   try {
-    const r = await api('/items', { method: 'POST', body: toFD(form.value) })
+    const res = await api('/items', { method: 'POST', body: toFormData(form.value) })
     form.value = { title: '', description: '', category_id: '', file: null }
-    ok.value = r.message; await load()
-  } catch (e) { err.value = e.message }
+    showForm.value = false
+    okMessage.value = res.message
+    await fetchItems()
+  } catch (err) {
+    errorMessage.value = err.message
+  }
 }
-async function saveEdit() {
+
+function startEdit(item) {
+  edit.value = {
+    id: item.id,
+    title: item.title,
+    description: item.description || '',
+    category_id: item.category_id || '',
+    completed: Boolean(item.completed),
+    file: null
+  }
+}
+
+async function handleUpdate() {
   try {
-    const { id, ...p } = edit.value
-    ok.value = (await api(`/items/${id}`, { method: 'PUT', body: toFD(p) })).message
-    edit.value = null; await load()
-  } catch (e) { err.value = e.message }
+    const { id, ...payload } = edit.value
+    const res = await api(`/items/${id}`, { method: 'PUT', body: toFormData(payload) })
+    edit.value = null
+    okMessage.value = res.message
+    await fetchItems()
+  } catch (err) {
+    errorMessage.value = err.message
+  }
 }
-async function removeItem(it) {
-  if (!confirm(`ยืนยันลบ "${it.title}"?`)) return
-  try { ok.value = (await api(`/items/${it.id}`, { method: 'DELETE' })).message; await load() } catch (e) { err.value = e.message }
+
+async function handleDelete(item) {
+  if (!confirm(`ยืนยันการลบรายการ "${item.title}"?`)) return
+  try {
+    const res = await api(`/items/${item.id}`, { method: 'DELETE' })
+    okMessage.value = res.message
+    await fetchItems()
+  } catch (err) {
+    errorMessage.value = err.message
+  }
+}
+
+function handleLogout() {
+  authStore.logout()
+  router.push('/login')
 }
 </script>
+
 <template>
   <div class="container">
     <div class="card row between" :class="'role-' + (profile?.role || 'user1')">
       <div>
-        <h2 style="margin:0">ระบบจัดการข้อมูล ({{ profile?.role?.toUpperCase() }})</h2>
+        <h2 style="margin: 0">{{ roleMap[profile?.role] || 'ระบบจัดการงาน' }}</h2>
         <small>ผู้ใช้: {{ profile?.username }}</small>
       </div>
-      <button class="btn btn-red" @click="auth.logout(); router.push('/login')">ออกจากระบบ</button>
+      <div class="row">
+        <button class="btn" :class="showForm ? 'btn-gray' : 'btn-green'" @click="showForm = !showForm">
+          {{ showForm ? 'ปิดฟอร์ม' : '+ เพิ่มงานใหม่' }}
+        </button>
+        <button class="btn btn-red" @click="handleLogout">ออกจากระบบ</button>
+      </div>
     </div>
-    <div v-if="ok" class="alert alert-ok">{{ ok }}</div>
-    <div v-if="err" class="alert">{{ err }}</div>
 
-    <div class="card">
-      <form class="row" @submit.prevent="createItem">
-        <input v-model="form.title" class="input" placeholder="หัวข้อรายการ *" style="flex:2" required />
-        <select v-model="form.category_id" class="input" style="flex:1">
-          <option value="">-- หมวดหมู่ --</option>
-          <option v-for="c in cats" :key="c.id" :value="c.id">{{ c.name }}</option>
+    <div v-if="profile?.role === 'user2'" class="notice">
+      สิทธิ์ Staff: ดูได้ทั้งหมด เพิ่มและแก้ไขงานตนเองได้ แต่ลบรายการไม่ได้
+    </div>
+    <div v-if="okMessage" class="alert alert-ok">{{ okMessage }}</div>
+    <div v-if="errorMessage" class="alert">{{ errorMessage }}</div>
+
+    <div class="stats">
+      <div class="card">ทั้งหมด <b>{{ items.length }}</b></div>
+      <div class="card">รอดำเนินการ <b>{{ items.filter((i) => !i.completed).length }}</b></div>
+      <div class="card">เสร็จสิ้นแล้ว <b>{{ items.filter((i) => i.completed).length }}</b></div>
+    </div>
+
+    <div v-if="showForm" class="card">
+      <h3 style="margin-top: 0">เพิ่มข้อมูลใหม่</h3>
+      <form class="row" @submit.prevent="handleCreate">
+        <input v-model="form.title" class="input" placeholder="หัวข้อรายการ *" style="flex: 2" required />
+        <select v-model="form.category_id" class="input" style="flex: 1">
+          <option value="">-- เลือกหมวดหมู่ --</option>
+          <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
         </select>
-        <input v-model="form.description" class="input" placeholder="รายละเอียด" style="flex:2" />
-        <input type="file" @change="e => form.file = e.target.files[0]" />
-        <button class="btn">บันทึกข้อมูล</button>
+        <input v-model="form.description" class="input" placeholder="รายละเอียดเพิ่มเติม" style="flex: 2" />
+        <input type="file" @change="(e) => (form.file = e.target.files[0] || null)" />
+        <button type="button" class="btn btn-gray" @click="showForm = false">ยกเลิก</button>
+        <button type="submit" class="btn btn-green">บันทึกข้อมูล</button>
       </form>
     </div>
 
     <div class="card">
-      <div class="row" style="margin-bottom:10px">
-        <input v-model="search" class="input" placeholder="ค้นหา..." style="flex:2;margin:0" @keyup.enter="load" />
-        <select v-model="filterCat" class="input" style="flex:1;margin:0" @change="load">
+      <h3 style="margin-top: 0">รายการข้อมูลทั้งหมด</h3>
+      <div class="row" style="margin-bottom: 12px">
+        <input v-model="search" class="input" placeholder="ค้นหาตามหัวข้อหรือรายละเอียด..." style="flex: 2; margin: 0" @keyup.enter="fetchItems" />
+        <select v-model="filterCat" class="input" style="flex: 1; margin: 0" @change="fetchItems">
           <option value="">ทุกหมวดหมู่</option>
-          <option v-for="c in cats" :key="c.id" :value="c.id">{{ c.name }}</option>
+          <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
         </select>
-        <button class="btn btn-gray" @click="load">ค้นหา</button>
+        <button class="btn btn-gray" @click="fetchItems">ค้นหา</button>
       </div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>สถานะ</th><th>หมวด</th><th>หัวข้อ</th><th>ไฟล์</th><th>เจ้าของ</th><th>จัดการ</th></tr></thead>
-        <tbody>
-          <tr v-for="it in paged" :key="it.id">
-            <template v-if="edit?.id === it.id">
-              <td><input v-model="edit.completed" type="checkbox" /></td>
-              <td><select v-model="edit.category_id" class="input"><option v-for="c in cats" :key="c.id" :value="c.id">{{ c.name }}</option></select></td>
-              <td><input v-model="edit.title" class="input" /></td>
-              <td><input type="file" @change="e => edit.file = e.target.files[0]" /></td>
-              <td>{{ it.owner_name }}</td>
-              <td><button class="btn btn-green" @click="saveEdit">บันทึก</button> <button class="btn btn-gray" @click="edit=null">ยกเลิก</button></td>
-            </template>
-            <template v-else>
-              <td>{{ it.completed ? '✅ เสร็จ' : '⏳ รอ' }}</td>
-              <td>{{ it.category_name || '-' }}</td>
-              <td><strong>{{ it.title }}</strong><br><small>{{ it.description }}</small></td>
-              <td><a v-if="it.file_path" :href="'http://localhost:3000' + it.file_path" target="_blank">ไฟล์</a><span v-else>-</span></td>
-              <td>{{ it.owner_name }}</td>
-              <td>
-                <template v-if="canManage(it)">
-                  <button class="btn btn-gray" @click="edit = { ...it, completed: !!it.completed, file: null }">แก้</button>
-                  <button v-if="profile?.role !== 'user2'" class="btn btn-red" @click="removeItem(it)">ลบ</button>
-                </template>
-                <span v-else>ดูอย่างเดียว</span>
-              </td>
-            </template>
-          </tr>
-        </tbody>
-      </table></div>
-      <div class="row between" style="margin-top:10px">
-        <span>หน้า {{ page }} / {{ totalPages }}</span>
-        <div class="row"><button :disabled="page<=1" class="btn btn-gray" @click="page--">ก่อนหน้า</button><button :disabled="page>=totalPages" class="btn btn-gray" @click="page++">ถัดไป</button></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>สถานะ</th>
+              <th>หมวดหมู่</th>
+              <th>หัวข้อ</th>
+              <th>ไฟล์แนบ</th>
+              <th>เจ้าของ</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="pagedItems.length === 0">
+              <td colspan="6" style="text-align: center; color: #64748b">ไม่พบข้อมูลรายการ</td>
+            </tr>
+            <tr v-for="item in pagedItems" :key="item.id">
+              <template v-if="edit?.id === item.id">
+                <td><label><input v-model="edit.completed" type="checkbox" /> เสร็จ</label></td>
+                <td>
+                  <select v-model="edit.category_id" class="input" style="margin: 0">
+                    <option value="">ไม่ระบุ</option>
+                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
+                  </select>
+                </td>
+                <td><input v-model="edit.title" class="input" style="margin: 0" /></td>
+                <td><input type="file" @change="(e) => (edit.file = e.target.files[0] || null)" /></td>
+                <td>{{ item.owner_name }}</td>
+                <td>
+                  <button class="btn btn-green" @click="handleUpdate">บันทึก</button>
+                  <button class="btn btn-gray" @click="edit = null">ยกเลิก</button>
+                </td>
+              </template>
+
+              <template v-else>
+                <td>
+                  <span class="badge" :class="item.completed ? 'badge-done' : 'badge-wait'">
+                    {{ item.completed ? 'เสร็จสิ้น' : 'รอดำเนินการ' }}
+                  </span>
+                </td>
+                <td>
+                  <span v-if="item.category_name" class="badge badge-cat">{{ item.category_name }}</span>
+                  <span v-else>-</span>
+                </td>
+                <td>
+                  <strong>{{ item.title }}</strong><br />
+                  <small style="color: #64748b">{{ item.description }}</small>
+                </td>
+                <td>
+                  <a v-if="item.file_path" :href="`http://localhost:3000${item.file_path}`" target="_blank">เปิดไฟล์</a>
+                  <span v-else>-</span>
+                </td>
+                <td>{{ item.owner_name }}</td>
+                <td>
+                  <template v-if="canManage(item)">
+                    <button class="btn btn-gray" @click="startEdit(item)">แก้ไข</button>
+                    <button v-if="profile?.role !== 'user2'" class="btn btn-red" @click="handleDelete(item)">ลบ</button>
+                  </template>
+                  <span v-else style="color: #64748b">ดูได้อย่างเดียว</span>
+                </td>
+              </template>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row between" style="margin-top: 12px">
+        <span>แสดงหน้า {{ page }} จาก {{ totalPages }}</span>
+        <div class="row">
+          <button :disabled="page <= 1" class="btn btn-gray" @click="page--">ก่อนหน้า</button>
+          <button :disabled="page >= totalPages" class="btn btn-gray" @click="page++">ถัดไป</button>
+        </div>
       </div>
     </div>
   </div>
 </template>
 ```
 
+### เช็กผลด่านที่ 3 (ทดสอบหน้าเว็บจริง)
+ในโฟลเดอร์ `frontend` พิมพ์:
+```powershell
+npm run dev
+```
+1. เปิดเบราว์เซอร์ไปที่ `http://localhost:5173`.
+2. สมัครสมาชิกให้ครบทั้ง 3 สิทธิ์ (`admin`, `user1`, `user2`).
+3. ลองล็อกอินแต่ละคนแล้วสังเกต URL ด้านบน (`/admin`, `/officer`, `/staff`) และปุ่มลบของ `user2` ที่ถูกซ่อนไว้.
+
 ---
 
-## ด่านที่ 4: Tests + DevOps (สั้นที่สุดแต่ครบ 4 Stage)
+## ด่านที่ 4 เขียน Test และ DevOps (Docker + CI/CD)
 
-### 4.1 `backend/tests/unit.test.js` (14 บรรทัด)
+### 4.1 Unit Test (`backend/tests/unit.test.js`)
 ```js
 import { describe, it, expect, vi } from 'vitest'
 const jwt = require('jsonwebtoken')
 const { verifyToken, JWT_SECRET } = require('../middleware/auth')
 
-describe('Unit Test', () => {
-  it('คืน 401 เมื่อไม่มี Token', () => {
+describe('Unit Test: verifyToken', () => {
+  it('คืนค่า 401 เมื่อไม่มี Token', () => {
     const res = { status: vi.fn().mockReturnThis(), json: vi.fn() }
     verifyToken({ headers: {} }, res, vi.fn())
     expect(res.status).toHaveBeenCalledWith(401)
   })
-  it('ผ่านเมื่อ Token ถูกต้อง', () => {
-    const req = { headers: { authorization: 'Bearer ' + jwt.sign({ userId: '1', role: 'admin' }, JWT_SECRET) } }
+
+  it('เรียก next() เมื่อ Token ถูกต้อง', () => {
+    const token = jwt.sign({ userId: '1', role: 'admin' }, JWT_SECRET)
+    const req = { headers: { authorization: `Bearer ${token}` } }
     const next = vi.fn()
     verifyToken(req, {}, next)
     expect(next).toHaveBeenCalled()
@@ -586,7 +1035,7 @@ describe('Unit Test', () => {
 })
 ```
 
-### 4.2 `backend/tests/integration.test.js` (14 บรรทัด)
+### 4.2 Integration Test (`backend/tests/integration.test.js`)
 ```js
 import { describe, it, expect } from 'vitest'
 const request = require('supertest')
@@ -594,20 +1043,60 @@ const jwt = require('jsonwebtoken')
 const app = require('../index')
 const { JWT_SECRET } = require('../middleware/auth')
 
-describe('Integration Test', () => {
-  it('POST /api/login คืน 400 เมื่อส่งไม่ครบ', async () => {
-    expect((await request(app).post('/api/login').send({ username: '' })).statusCode).toBe(400)
+describe('Integration Test: RESTful API', () => {
+  it('POST /api/login คืนค่า 400 เมื่อส่งข้อมูลไม่ครบ', async () => {
+    const res = await request(app).post('/api/login').send({ username: '' })
+    expect(res.statusCode).toBe(400)
   })
-  it('GET /api/profile คืน 200 เมื่อมี Token', async () => {
-    const token = jwt.sign({ userId: '1', username: 'a', role: 'admin' }, JWT_SECRET)
-    expect((await request(app).get('/api/profile').set('Authorization', `Bearer ${token}`)).statusCode).toBe(200)
+
+  it('GET /api/profile คืนค่า 200 เมื่อแนบ Token ถูกต้อง', async () => {
+    const token = jwt.sign({ userId: '1', username: 'test', role: 'admin' }, JWT_SECRET)
+    const res = await request(app).get('/api/profile').set('Authorization', `Bearer ${token}`)
+    expect(res.statusCode).toBe(200)
   })
 })
 ```
 
-### 4.3 `backend/Dockerfile` (7 บรรทัด) & `.gitlab-ci.yml` (20 บรรทัด)
+**เช็กผล Test**: ในโฟลเดอร์ `backend` พิมพ์ `npm test` -> ต้องขึ้น `4 passed (4)`.
 
-**`backend/Dockerfile`**
+### 4.3 E2E Test (`frontend/tests/e2e.spec.js`)
+*(ต้องติดตั้ง Playwright และเปิด Backend + Frontend ทิ้งไว้ก่อนรัน)*
+```js
+import { test, expect } from '@playwright/test'
+
+const TEST_USER = 'off01'
+const TEST_PASS = '1234'
+
+test.describe('E2E Workflow Tests', () => {
+  test('E2E-001: ผู้ใช้เข้าสู่ระบบสำเร็จ', async ({ page }) => {
+    await page.goto('http://localhost:5173/login')
+    await page.locator('#username').fill(TEST_USER)
+    await page.locator('#password').fill(TEST_PASS)
+    await page.locator('button[type="submit"]').click()
+
+    await expect(page).toHaveURL(/.*\/(admin|officer|staff)/)
+  })
+
+  test('E2E-002: ผู้ใช้ส่งข้อมูลสำเร็จ', async ({ page }) => {
+    await page.goto('http://localhost:5173/login')
+    await page.locator('#username').fill(TEST_USER)
+    await page.locator('#password').fill(TEST_PASS)
+    await page.locator('button[type="submit"]').click()
+
+    await page.getByRole('button', { name: '+ เพิ่มงานใหม่' }).click()
+    await page.getByPlaceholder('หัวข้อรายการ *').fill(`ทดสอบระบบ ${Date.now()}`)
+    await page.getByRole('button', { name: 'บันทึกข้อมูล' }).click()
+
+    await expect(page.getByText('บันทึกข้อมูลสำเร็จ')).toBeVisible()
+  })
+})
+```
+**เช็กผล E2E**: ในโฟลเดอร์ `frontend` พิมพ์:
+```powershell
+npx playwright test
+```
+
+### 4.4 `backend/Dockerfile`
 ```dockerfile
 FROM node:18-alpine
 WORKDIR /app
@@ -615,44 +1104,111 @@ COPY package*.json ./
 RUN npm install --production
 COPY . .
 RUN mkdir -p uploads
+EXPOSE 3000
 CMD ["node", "index.js"]
 ```
 
-**`.gitlab-ci.yml` (ครบ 4 Stages: `build`, `test`, `push`, `deploy`)**
+### 4.5 `docker-compose.yaml` (วางที่โฟลเดอร์หลัก `my-project`)
 ```yaml
-stages: [build, test, push, deploy]
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: 1234
+      MARIADB_DATABASE: node-jwt
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
-build_job:
+  backend:
+    build: ./backend
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: 1234
+      DB_NAME: node-jwt
+    ports:
+      - "3000:3000"
+```
+
+### 4.6 `.gitlab-ci.yml` (วางที่โฟลเดอร์หลัก `my-project` — ครบ 4 Stages)
+```yaml
+stages:
+  - build
+  - test
+  - push
+  - deploy
+
+build_frontend:
   stage: build
   image: node:22-alpine
-  script: cd frontend && npm ci && npm run build
+  script:
+    - cd frontend
+    - npm ci
+    - npm run build
 
-test_job:
+test_backend:
   stage: test
   image: node:22-alpine
-  script: cd backend && npm ci && npm test
+  script:
+    - cd backend
+    - npm ci
+    - npm test
 
-push_job:
+push_image:
   stage: push
-  only: [main]
+  only:
+    - main
   script:
     - docker build -t $CI_REGISTRY_IMAGE/backend:latest ./backend
     - docker push $CI_REGISTRY_IMAGE/backend:latest
 
-deploy_job:
+deploy_app:
   stage: deploy
-  only: [main]
-  script: docker compose up -d --build
+  only:
+    - main
+  script:
+    - docker compose up -d --build
+```
+
+### 4.7 Git Branch Strategy (เก็บคะแนนข้อ 4.6-18)
+แยกทำงาน 3 กิ่งตามหน้าที่ แล้วค่อย `merge` กลับเข้า `main`:
+```powershell
+git checkout -b backend
+git add backend database
+git commit -m "feat(backend): add API routes and database schema"
+git push -u origin backend
+
+git checkout main
+git checkout -b frontend
+git add frontend
+git commit -m "feat(frontend): add Vue views, Pinia store, and router"
+git push -u origin frontend
+
+git checkout main
+git checkout -b devops
+git add backend/Dockerfile docker-compose.yaml .gitlab-ci.yml
+git commit -m "feat(devops): add Docker and GitLab CI pipeline"
+git push -u origin devops
+
+git checkout main
+git merge backend
+git merge frontend
+git merge devops
+git push origin main
 ```
 
 ---
 
-## แผนแบ่งเวลา 7 ชั่วโมงในวันแข่ง (ทำเป็นทีม 3 คน)
+## แผนแบ่งเวลา 7 ชั่วโมงในวันแข่ง (ทีม 3 คน)
 
 | เวลา | คนที่ 1 (Network / DevOps) | คนที่ 2 (Backend + DB) | คนที่ 3 (Frontend + Docs) |
 | :--- | :--- | :--- | :--- |
 | **ชม. 1–2** | ตั้ง Router / Switch VLAN / VM / GitLab | สร้าง 3 ตารางใน DBeaver + `init.sql` | วาด Flow / Class / Layout ใน Draw.io |
-| **ชม. 3–4** | ตั้ง Docker Registry + GitLab Runner | เขียน Backend 5 ไฟล์ + Comment API | เขียน `api.js`, `auth.js`, `router`, `Login/Register` |
-| **ชม. 5** | เขียน `Dockerfile` + `docker-compose.yaml` | เขียน `unit.test.js` + `integration.test.js` | เขียน `DashboardView.vue` + `main.css` |
-| **ชม. 6** | รัน `.gitlab-ci.yml` ให้ผ่าน 4 Stages | อัปเดต `README.md` (API + Error Codes) | เขียน `e2e.spec.js` + ทดสอบครบ 3 Role |
+| **ชม. 3–4** | ตั้ง Docker Registry + GitLab Runner | เขียน Backend 5 ไฟล์ + Comment API | สร้างโปรเจกต์ Vue + `api.js` + `auth.js` + `router` |
+| **ชม. 5** | เขียน `Dockerfile` + `docker-compose.yaml` | เขียน `unit.test.js` + `integration.test.js` | เขียน `Login`, `Register`, `Dashboard` |
+| **ชม. 6** | รัน `.gitlab-ci.yml` ให้ผ่าน 4 Stages | อัปเดต `README.md` (API + Error Codes) | เขียน E2E Test + ทดสอบครบ 3 Role |
 | **ชม. 7** | ซ้อม Deploy + เตรียมสไลด์นำเสนอ | ตรวจข้อมูลใน DB + ตรวจ Edge Case | ซ้อมตอบคำถาม 5 นาที |
