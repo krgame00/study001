@@ -97,7 +97,7 @@
 
 ### Exam Cheat Sheet (EXAM-LITE.md)
 - **Status**: `DOCUMENTED`
-- **Details**: Rewrote `EXAM-LITE.md` with beginner-friendly, readable formatting (1 statement per line, exact PowerShell setup commands, exact `npm create vue@latest` prompts, plain-Thai role descriptions per file, stage verification checkpoints, and FK naming tips in DBeaver). Updated with compact 31-line CSS, the 5 UI upgrades (3-card stats bar, status/category badges, collapsible `+ เพิ่มงานใหม่` form, `TaskOps` heading on Login/Register, Staff notice banner + empty state), compact Playwright E2E test (`4.3`), and Git Branch Strategy (`4.7`).
+- **Details**: Rewrote `EXAM-LITE.md` with beginner-friendly, readable formatting (1 statement per line, exact PowerShell setup commands, concise `npm create vue@latest` prompts including skipping experimental features, plain-Thai role descriptions per file, stage verification checkpoints, and FK naming tips in DBeaver). Updated with compact CSS, the 5 UI upgrades, unified create/edit form in `DashboardView.vue` with `:key="form.id || 'new'"` on the file input to clear stale filenames, preserved `STATUS_MESSAGES` HTTP error mapping in `api.js` (rubric 4.6-14), shared `login(page)` helper in Playwright E2E test (`4.3`) with install/seed notes, and concise Git Branch Strategy checklist (`4.7`).
 
 ### Beginner Study Guide (STUDY-EXPLAIN.md)
 - **Status**: `DOCUMENTED`

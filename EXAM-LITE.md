@@ -417,14 +417,8 @@ npm start
 ```powershell
 npm create vue@latest frontend
 ```
-เมื่อระบบถามตัวเลือก ให้ตอบตามนี้ทีละข้อ:
-- **TypeScript?** -> `No`
-- **JSX Support?** -> `No`
-- **Vue Router?** -> **`Yes`** (กดลูกศร/Space เลือก)
-- **Pinia?** -> **`Yes`**
-- **Vitest?** -> `No`
-- **End-to-End Testing?** -> `No` (หรือเลือก `Playwright` ก็ได้)
-- **ESLint / Prettier?** -> `No`
+เมื่อระบบถามตัวเลือก ให้ตอบ: TypeScript `No`, JSX `No`, **Vue Router `Yes`**, **Pinia `Yes`**, Vitest `No`, End-to-End Testing `No` (หรือ `Playwright`), ESLint/Prettier `No`.
+*(ถ้าเจอหน้า `Select experimental features` ให้กด `Enter` ข้ามไปเลยไม่ต้องติ๊กอะไร และถ้าถาม `Skip all example code and start with a blank Vue project?` ให้เลือก `Yes`)*
 
 จากนั้นเข้าไปลงแพ็กเกจ:
 ```powershell
@@ -472,19 +466,14 @@ body { margin: 0; background: #f1f5f9; color: #1e293b; }
 .input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 10px; }
 .btn { padding: 8px 14px; border: none; border-radius: 6px; background: #0d6efd; color: #fff; font-weight: 600; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-red { background: #dc3545; }
-.btn-green { background: #198754; }
-.btn-gray { background: #6c757d; }
+.btn-red { background: #dc3545; } .btn-green { background: #198754; } .btn-gray { background: #6c757d; }
 .alert { padding: 10px 12px; border-radius: 6px; background: #f8d7da; color: #842029; margin-bottom: 12px; }
 .alert-ok { background: #d1e7dd; color: #0f5132; }
 .notice { padding: 10px 12px; border-radius: 6px; background: #eff6ff; color: #1e40af; margin-bottom: 12px; font-size: 13px; }
 .badge { padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
-.badge-cat { background: #e0f2fe; color: #0369a1; }
-.badge-done { background: #dcfce7; color: #166534; }
-.badge-wait { background: #fef3c7; color: #92400e; }
+.badge-cat { background: #e0f2fe; color: #0369a1; } .badge-done { background: #dcfce7; color: #166534; } .badge-wait { background: #fef3c7; color: #92400e; }
 .role-admin { background: #1e293b; color: #fff; }
-.role-user1 { border-left: 5px solid #0d6efd; }
-.role-user2 { border-left: 5px solid #198754; }
+.role-user1 { border-left: 5px solid #0d6efd; } .role-user2 { border-left: 5px solid #198754; }
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
@@ -747,7 +736,7 @@ async function handleRegister() {
 ```
 
 ### 3.9 สร้างไฟล์ `frontend/src/views/DashboardView.vue`
-**หน้าที่**: หน้าหลักจัดการข้อมูล (เพิ่ม + แนบไฟล์ + ค้นหา + กรองหมวดหมู่ + แก้ไข + ลบ + แบ่งหน้า + แยกหน้าตา 3 สิทธิ์)
+**หน้าที่**: หน้าหลักจัดการข้อมูล (เพิ่ม + แนบไฟล์ + ค้นหา + กรองหมวดหมู่ + แก้ไข + ลบ + แบ่งหน้า + แยกหน้าตา 3 สิทธิ์) — ใช้ฟอร์มเดียวทั้งเพิ่มและแก้ไข ถ้า `form.id` มีค่าแปลว่ากำลังแก้ไข
 ```vue
 <script setup>
 import { ref, computed, onMounted } from 'vue'
@@ -769,9 +758,9 @@ const filterCat = ref('')
 const page = ref(1)
 const pageSize = 5
 
-const form = ref({ title: '', description: '', category_id: '', file: null })
+const emptyForm = () => ({ id: null, title: '', description: '', category_id: '', completed: false, file: null })
+const form = ref(emptyForm())
 const showForm = ref(false)
-const edit = ref(null)
 const roleMap = { admin: 'ผู้ดูแลระบบ (ADMIN)', user1: 'เจ้าหน้าที่ (OFFICER)', user2: 'พนักงาน (STAFF)' }
 
 const totalPages = computed(() => Math.max(1, Math.ceil(items.value.length / pageSize)))
@@ -784,9 +773,7 @@ function canManage(item) {
 function toFormData(obj) {
   const fd = new FormData()
   for (const [key, val] of Object.entries(obj)) {
-    if (val !== null && val !== undefined) {
-      fd.append(key, val)
-    }
+    if (val !== null && val !== undefined) fd.append(key, val)
   }
   return fd
 }
@@ -815,21 +802,13 @@ onMounted(async () => {
   }
 })
 
-async function handleCreate() {
-  errorMessage.value = ''
-  try {
-    const res = await api('/items', { method: 'POST', body: toFormData(form.value) })
-    form.value = { title: '', description: '', category_id: '', file: null }
-    showForm.value = false
-    okMessage.value = res.message
-    await fetchItems()
-  } catch (err) {
-    errorMessage.value = err.message
-  }
+function openCreate() {
+  form.value = emptyForm()
+  showForm.value = true
 }
 
 function startEdit(item) {
-  edit.value = {
+  form.value = {
     id: item.id,
     title: item.title,
     description: item.description || '',
@@ -837,14 +816,23 @@ function startEdit(item) {
     completed: Boolean(item.completed),
     file: null
   }
+  showForm.value = true
 }
 
-async function handleUpdate() {
+function closeForm() {
+  form.value = emptyForm()
+  showForm.value = false
+}
+
+async function handleSubmit() {
+  errorMessage.value = ''
+  const { id, completed, ...rest } = form.value
   try {
-    const { id, ...payload } = edit.value
-    const res = await api(`/items/${id}`, { method: 'PUT', body: toFormData(payload) })
-    edit.value = null
+    const res = id
+      ? await api(`/items/${id}`, { method: 'PUT', body: toFormData({ ...rest, completed }) })
+      : await api('/items', { method: 'POST', body: toFormData(rest) })
     okMessage.value = res.message
+    closeForm()
     await fetchItems()
   } catch (err) {
     errorMessage.value = err.message
@@ -876,9 +864,7 @@ function handleLogout() {
         <small>ผู้ใช้: {{ profile?.username }}</small>
       </div>
       <div class="row">
-        <button class="btn" :class="showForm ? 'btn-gray' : 'btn-green'" @click="showForm = !showForm">
-          {{ showForm ? 'ปิดฟอร์ม' : '+ เพิ่มงานใหม่' }}
-        </button>
+        <button class="btn btn-green" @click="openCreate">+ เพิ่มงานใหม่</button>
         <button class="btn btn-red" @click="handleLogout">ออกจากระบบ</button>
       </div>
     </div>
@@ -896,16 +882,17 @@ function handleLogout() {
     </div>
 
     <div v-if="showForm" class="card">
-      <h3 style="margin-top: 0">เพิ่มข้อมูลใหม่</h3>
-      <form class="row" @submit.prevent="handleCreate">
+      <h3 style="margin-top: 0">{{ form.id ? 'แก้ไขข้อมูล' : 'เพิ่มข้อมูลใหม่' }}</h3>
+      <form class="row" @submit.prevent="handleSubmit">
         <input v-model="form.title" class="input" placeholder="หัวข้อรายการ *" style="flex: 2" required />
         <select v-model="form.category_id" class="input" style="flex: 1">
           <option value="">-- เลือกหมวดหมู่ --</option>
           <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
         </select>
         <input v-model="form.description" class="input" placeholder="รายละเอียดเพิ่มเติม" style="flex: 2" />
-        <input type="file" @change="(e) => (form.file = e.target.files[0] || null)" />
-        <button type="button" class="btn btn-gray" @click="showForm = false">ยกเลิก</button>
+        <label v-if="form.id"><input v-model="form.completed" type="checkbox" /> เสร็จสิ้น</label>
+        <input :key="form.id || 'new'" type="file" @change="(e) => (form.file = e.target.files[0] || null)" />
+        <button type="button" class="btn btn-gray" @click="closeForm">ยกเลิก</button>
         <button type="submit" class="btn btn-green">บันทึกข้อมูล</button>
       </form>
     </div>
@@ -924,64 +911,25 @@ function handleLogout() {
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>สถานะ</th>
-              <th>หมวดหมู่</th>
-              <th>หัวข้อ</th>
-              <th>ไฟล์แนบ</th>
-              <th>เจ้าของ</th>
-              <th>จัดการ</th>
-            </tr>
+            <tr><th>สถานะ</th><th>หมวดหมู่</th><th>หัวข้อ</th><th>ไฟล์แนบ</th><th>เจ้าของ</th><th>จัดการ</th></tr>
           </thead>
           <tbody>
             <tr v-if="pagedItems.length === 0">
               <td colspan="6" style="text-align: center; color: #64748b">ไม่พบข้อมูลรายการ</td>
             </tr>
             <tr v-for="item in pagedItems" :key="item.id">
-              <template v-if="edit?.id === item.id">
-                <td><label><input v-model="edit.completed" type="checkbox" /> เสร็จ</label></td>
-                <td>
-                  <select v-model="edit.category_id" class="input" style="margin: 0">
-                    <option value="">ไม่ระบุ</option>
-                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-                  </select>
-                </td>
-                <td><input v-model="edit.title" class="input" style="margin: 0" /></td>
-                <td><input type="file" @change="(e) => (edit.file = e.target.files[0] || null)" /></td>
-                <td>{{ item.owner_name }}</td>
-                <td>
-                  <button class="btn btn-green" @click="handleUpdate">บันทึก</button>
-                  <button class="btn btn-gray" @click="edit = null">ยกเลิก</button>
-                </td>
-              </template>
-
-              <template v-else>
-                <td>
-                  <span class="badge" :class="item.completed ? 'badge-done' : 'badge-wait'">
-                    {{ item.completed ? 'เสร็จสิ้น' : 'รอดำเนินการ' }}
-                  </span>
-                </td>
-                <td>
-                  <span v-if="item.category_name" class="badge badge-cat">{{ item.category_name }}</span>
-                  <span v-else>-</span>
-                </td>
-                <td>
-                  <strong>{{ item.title }}</strong><br />
-                  <small style="color: #64748b">{{ item.description }}</small>
-                </td>
-                <td>
-                  <a v-if="item.file_path" :href="`http://localhost:3000${item.file_path}`" target="_blank">เปิดไฟล์</a>
-                  <span v-else>-</span>
-                </td>
-                <td>{{ item.owner_name }}</td>
-                <td>
-                  <template v-if="canManage(item)">
-                    <button class="btn btn-gray" @click="startEdit(item)">แก้ไข</button>
-                    <button v-if="profile?.role !== 'user2'" class="btn btn-red" @click="handleDelete(item)">ลบ</button>
-                  </template>
-                  <span v-else style="color: #64748b">ดูได้อย่างเดียว</span>
-                </td>
-              </template>
+              <td><span class="badge" :class="item.completed ? 'badge-done' : 'badge-wait'">{{ item.completed ? 'เสร็จสิ้น' : 'รอดำเนินการ' }}</span></td>
+              <td><span v-if="item.category_name" class="badge badge-cat">{{ item.category_name }}</span><span v-else>-</span></td>
+              <td><strong>{{ item.title }}</strong><br /><small style="color: #64748b">{{ item.description }}</small></td>
+              <td><a v-if="item.file_path" :href="`http://localhost:3000${item.file_path}`" target="_blank">เปิดไฟล์</a><span v-else>-</span></td>
+              <td>{{ item.owner_name }}</td>
+              <td>
+                <template v-if="canManage(item)">
+                  <button class="btn btn-gray" @click="startEdit(item)">แก้ไข</button>
+                  <button v-if="profile?.role !== 'user2'" class="btn btn-red" @click="handleDelete(item)">ลบ</button>
+                </template>
+                <span v-else style="color: #64748b">ดูได้อย่างเดียว</span>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -1060,29 +1008,25 @@ describe('Integration Test: RESTful API', () => {
 **เช็กผล Test**: ในโฟลเดอร์ `backend` พิมพ์ `npm test` -> ต้องขึ้น `4 passed (4)`.
 
 ### 4.3 E2E Test (`frontend/tests/e2e.spec.js`)
-*(ต้องติดตั้ง Playwright และเปิด Backend + Frontend ทิ้งไว้ก่อนรัน)*
+*(ต้องเปิด Backend + Frontend ทิ้งไว้ และสมัครผู้ใช้ `off01` รหัสผ่าน `1234` สิทธิ์ `user1` ไว้ก่อน — ถ้าข้อ 3.1 เลือก End-to-End เป็น `No` ให้รัน `npm install -D @playwright/test` และ `npx playwright install` เพิ่มก่อน)*
 ```js
 import { test, expect } from '@playwright/test'
 
-const TEST_USER = 'off01'
-const TEST_PASS = '1234'
+async function login(page) {
+  await page.goto('http://localhost:5173/login')
+  await page.locator('#username').fill('off01')
+  await page.locator('#password').fill('1234')
+  await page.locator('button[type="submit"]').click()
+}
 
 test.describe('E2E Workflow Tests', () => {
   test('E2E-001: ผู้ใช้เข้าสู่ระบบสำเร็จ', async ({ page }) => {
-    await page.goto('http://localhost:5173/login')
-    await page.locator('#username').fill(TEST_USER)
-    await page.locator('#password').fill(TEST_PASS)
-    await page.locator('button[type="submit"]').click()
-
+    await login(page)
     await expect(page).toHaveURL(/.*\/(admin|officer|staff)/)
   })
 
   test('E2E-002: ผู้ใช้ส่งข้อมูลสำเร็จ', async ({ page }) => {
-    await page.goto('http://localhost:5173/login')
-    await page.locator('#username').fill(TEST_USER)
-    await page.locator('#password').fill(TEST_PASS)
-    await page.locator('button[type="submit"]').click()
-
+    await login(page)
     await page.getByRole('button', { name: '+ เพิ่มงานใหม่' }).click()
     await page.getByPlaceholder('หัวข้อรายการ *').fill(`ทดสอบระบบ ${Date.now()}`)
     await page.getByRole('button', { name: 'บันทึกข้อมูล' }).click()
@@ -1175,31 +1119,11 @@ deploy_app:
 ```
 
 ### 4.7 Git Branch Strategy (เก็บคะแนนข้อ 4.6-18)
-แยกทำงาน 3 กิ่งตามหน้าที่ แล้วค่อย `merge` กลับเข้า `main`:
-```powershell
-git checkout -b backend
-git add backend database
-git commit -m "feat(backend): add API routes and database schema"
-git push -u origin backend
-
-git checkout main
-git checkout -b frontend
-git add frontend
-git commit -m "feat(frontend): add Vue views, Pinia store, and router"
-git push -u origin frontend
-
-git checkout main
-git checkout -b devops
-git add backend/Dockerfile docker-compose.yaml .gitlab-ci.yml
-git commit -m "feat(devops): add Docker and GitLab CI pipeline"
-git push -u origin devops
-
-git checkout main
-git merge backend
-git merge frontend
-git merge devops
-git push origin main
-```
+แยกทำงาน 3 กิ่งตามหน้าที่ แล้วค่อย `merge` กลับเข้า `main` (แต่ละกิ่งทำตามลำดับ: `git checkout -b <กิ่ง>` -> `git add` -> `git commit` -> `git push -u origin <กิ่ง>`):
+- [ ] กิ่ง `backend`: `git add backend database`, commit `feat(backend): add API routes and database schema`
+- [ ] กิ่ง `frontend` (แยกจาก `main`): `git add frontend`, commit `feat(frontend): add Vue views, Pinia store, and router`
+- [ ] กิ่ง `devops` (แยกจาก `main`): `git add backend/Dockerfile docker-compose.yaml .gitlab-ci.yml`, commit `feat(devops): add Docker and GitLab CI pipeline`
+- [ ] กลับ `main` แล้ว `git merge backend`, `git merge frontend`, `git merge devops`, จากนั้น `git push origin main`
 
 ---
 
