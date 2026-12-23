@@ -80,12 +80,16 @@ code .
 1. ดับเบิลคลิกตาราง `categories` > แท็บ **Data** > กดปุ่ม `(+)` ด้านล่าง เพิ่ม 3 แถวในช่อง `name`: `งานด่วน`, `งานธรรมดา`, `งานพิเศษ` > กด `Ctrl + S`.
 2. คลิกขวาที่ `node-jwt` > **Refresh (`F5`)** > ดับเบิลคลิก `node-jwt` > แท็บ **ER Diagram** เพื่อตรวจว่ามีเส้นเชื่อมครบ 3 ตาราง.
 3. กด `Ctrl` ค้างไว้แล้วคลิกเลือกทั้ง 3 ตาราง (`categories`, `items`, `users`) > คลิกขวาเลือก **Generate SQL > DDL** > กด **Copy**.
-4. นำมาสร้างเป็นไฟล์ `database/init.sql` ใน VS Code โดยเติม 2 บรรทัดนี้ไว้บนสุด:
+4. นำมาสร้างเป็นไฟล์ `database/init.sql` ใน VS Code โดยเติมหัวและท้ายไฟล์ดังนี้ *(ต้องวางโค้ด `CREATE TABLE` ทั้ง 3 ตารางที่ Copy มาด้วย ไม่อย่างนั้น Docker จะไม่สร้างตารางให้)*:
 ```sql
 CREATE DATABASE IF NOT EXISTS `node-jwt` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `node-jwt`;
--- (วางโค้ด DDL ที่ Copy มาไว้ต่อจากตรงนี้)
+
+-- วางโค้ด CREATE TABLE ทั้ง 3 ตารางที่ Copy จาก DBeaver ตรงนี้
+
+INSERT INTO categories (name) VALUES ('งานด่วน'), ('งานธรรมดา'), ('งานพิเศษ');
 ```
+*(เช็กให้ชื่อฐานข้อมูล `node-jwt` ตรงกันทั้ง 3 ไฟล์ ได้แก่ `database/init.sql`, `backend/lib/db.js`, และ `docker-compose.yaml`)*
 
 ---
 
@@ -418,7 +422,7 @@ npm start
 npm create vue@latest frontend
 ```
 เมื่อระบบถามตัวเลือก ให้ตอบ: TypeScript `No`, JSX `No`, **Vue Router `Yes`**, **Pinia `Yes`**, Vitest `No`, End-to-End Testing `No` (หรือ `Playwright`), ESLint/Prettier `No`.
-*(ถ้าเจอหน้า `Select experimental features` ให้กด `Enter` ข้ามไปเลยไม่ต้องติ๊กอะไร และถ้าถาม `Skip all example code and start with a blank Vue project?` ให้เลือก `Yes`)*
+*(ถ้าเจอ `create-vue` เวอร์ชันใหม่ ให้กด `Space` เลือก **`Router`** กับ **`Pinia`** แล้วกด `Enter`, หน้า `Select experimental features` กด `Enter` ข้ามได้เลยไม่ต้องติ๊กอะไร และถ้าถาม `Skip all example code and start with a blank Vue project?` ให้เลือก **`Yes`**)*
 
 จากนั้นเข้าไปลงแพ็กเกจ:
 ```powershell
@@ -449,8 +453,8 @@ import './assets/main.css'
 createApp(App).use(createPinia()).use(router).mount('#app')
 ```
 
-### 3.3 แก้ไข `frontend/src/assets/main.css`
-**หน้าที่**: ตกแต่งหน้าเว็บให้สวยและยืดหดตามจอมือถือ/คอมพิวเตอร์ (Responsive)
+### 3.3 สร้าง/แก้ไข `frontend/src/assets/main.css`
+**หน้าที่**: ตกแต่งหน้าเว็บให้สวยและยืดหดตามจอมือถือ/คอมพิวเตอร์ (Responsive) *(ถ้าเลือกโปรเจกต์เปล่าแล้วไม่มีโฟลเดอร์ `src/assets/` หรือ `src/views/` ให้สร้างโฟลเดอร์ขึ้นมาก่อน)*
 ```css
 * { box-sizing: border-box; font-family: system-ui, sans-serif; }
 body { margin: 0; background: #f1f5f9; color: #1e293b; }
@@ -1009,7 +1013,7 @@ describe('Integration Test: RESTful API', () => {
 **เช็กผล Test**: ในโฟลเดอร์ `backend` พิมพ์ `npm test` -> ต้องขึ้น `4 passed (4)`.
 
 ### 4.3 E2E Test (`frontend/tests/e2e.spec.js`)
-*(ต้องเปิด Backend + Frontend ทิ้งไว้ และสมัครผู้ใช้ `off01` รหัสผ่าน `1234` สิทธิ์ `user1` ไว้ก่อน — ถ้าข้อ 3.1 เลือก End-to-End เป็น `No` ให้รัน `npm install -D @playwright/test` และ `npx playwright install` เพิ่มก่อน)*
+*(ต้องเปิด Backend ด้วย `cd backend` -> `npm start`, เปิด Frontend ด้วย `cd frontend` -> `npm run dev`, และสมัครผู้ใช้ `off01` รหัสผ่าน `1234` สิทธิ์ `user1` ไว้ก่อน)*
 ```js
 import { test, expect } from '@playwright/test'
 
@@ -1036,14 +1040,17 @@ test.describe('E2E Workflow Tests', () => {
   })
 })
 ```
-**เช็กผล E2E**: ในโฟลเดอร์ `frontend` พิมพ์:
+**เช็กผล E2E**: ในโฟลเดอร์ `frontend` พิมพ์ 3 คำสั่งนี้เรียงกัน *(ใช้ `chromium` อย่างเดียวเพื่อให้โหลดไว)*:
 ```powershell
+npm install -D @playwright/test
+npx playwright install chromium
 npx playwright test
 ```
 
 ### 4.4 `backend/Dockerfile`
+*(เปลี่ยนเลขเวอร์ชัน Node ให้ตรงกับ Image ใน Central Registry วันแข่ง เช่น `node:18-alpine` หรือ `node:22-alpine`)*
 ```dockerfile
-FROM node:18-alpine
+FROM node:22-alpine
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --production
@@ -1125,6 +1132,11 @@ deploy_app:
 - [ ] กิ่ง `frontend` (แยกจาก `main`): `git add frontend`, commit `feat(frontend): add Vue views, Pinia store, and router`
 - [ ] กิ่ง `devops` (แยกจาก `main`): `git add backend/Dockerfile docker-compose.yaml .gitlab-ci.yml`, commit `feat(devops): add Docker and GitLab CI pipeline`
 - [ ] กลับ `main` แล้ว `git merge backend`, `git merge frontend`, `git merge devops`, จากนั้น `git push origin main`
+
+### 4.8 เอกสารและแผนภาพเก็บเพิ่ม 16 คะแนน (ห้ามลืมในส่วนที่ 4)
+- [ ] **`README.md` (ข้อ 4.4 = 5 คะแนน)** สรุป Endpoint, Method, ตัวอย่าง Response, Error Status Code, และวิธีป้องกันด้วย JWT.
+- [ ] **`docs/diagrams/4.1-flows-and-usecase.drawio` (ข้อ 4.1 = 5 คะแนน)** แผนภาพ Login Flow, Admin Flow, User1 Flow, User2 Flow, และ Usecase Diagram.
+- [ ] **`docs/diagrams/4.2-class-diagram.drawio` (ข้อ 4.2 = 1 คะแนน)** และ **`docs/diagrams/4.3-ui-wireframes.drawio` (ข้อ 4.3 = 5 คะแนน)** Class Diagram และ Wireframe หน้าจอทั้ง 5 หน้า.
 
 ---
 
