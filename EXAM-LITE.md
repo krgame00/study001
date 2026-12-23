@@ -582,6 +582,7 @@ const router = createRouter({
     { path: '/admin', component: DashboardView, meta: { requiresAuth: true, role: 'admin' } },
     { path: '/officer', component: DashboardView, meta: { requiresAuth: true, role: 'user1' } },
     { path: '/staff', component: DashboardView, meta: { requiresAuth: true, role: 'user2' } },
+    { path: '/', component: DashboardView, meta: { requiresAuth: true } },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 })

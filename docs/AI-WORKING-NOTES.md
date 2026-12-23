@@ -110,3 +110,8 @@
   - Created `docs/diagrams/4.2-class-diagram.drawio` (1 page: `Class Diagram` matching `users`, `items`, `categories` schema and backend methods).
   - Created `docs/diagrams/4.3-ui-wireframes.drawio` (5 pages: `1. Login Screen`, `2. Main Dashboard`, `3. Admin Screen`, `4. User1 Officer Screen`, `5. User2 Staff Screen`).
 - **Verification Evidence**: Strict UTF-8 XML parse via PowerShell exited 0 with zero errors (`5 pages`, `1 page`, `5 pages` = 11 pages total).
+
+### Incident 4: Blank White Screen on `/` (Vue Router 4 Infinite Redirect)
+- **Status**: `VERIFIED RESOLVED`
+- **Root Cause**: Both `F:\Projects\antigravity\Lite\frontend\src\router\index.js` and `EXAM-LITE.md` defined `{ path: '/:pathMatch(.*)*', redirect: '/' }` without an explicit `{ path: '/' }` route. Route redirect runs before `router.beforeEach`, causing `/` to match `/:pathMatch(.*)*` and redirect to `/` infinitely so `<RouterView />` rendered blank.
+- **Resolution**: Added `{ path: '/', component: DashboardView, meta: { requiresAuth: true } }` before the catch-all redirect in both `F:\Projects\antigravity\Lite\frontend\src\router\index.js` and `EXAM-LITE.md`.
