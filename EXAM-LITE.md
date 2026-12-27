@@ -15,6 +15,23 @@ code .
 ```
 *(คำสั่ง `code .` จะเปิดโปรแกรม VS Code ขึ้นมาที่โฟลเดอร์ `my-project` อัตโนมัติ)*
 
+2. สร้างไฟล์ `.gitignore` ในโฟลเดอร์หลัก `my-project` แล้วใส่ 3 บรรทัดนี้ *(กันเผลอส่งโฟลเดอร์ใหญ่หรือความลับขึ้น Git)*:
+```text
+node_modules/
+.env
+frontend/dist/
+```
+3. เริ่มต้น Git ที่โฟลเดอร์หลัก `my-project` *(คำสั่ง `git` ทุกกล่องถัดจากนี้ให้รันจาก Terminal ที่เปิดอยู่ที่โฟลเดอร์หลัก `my-project`)*:
+```powershell
+git init
+git branch -M main
+git add .gitignore
+git commit -m "chore(init): add gitignore"
+# ถ้าผูกกับ GitHub/GitLab แล้ว ให้เอาเครื่องหมาย # ออกแล้วใส่ URL ของทีม
+# git remote add origin <URL_REPO>
+# git push -u origin main
+```
+
 ---
 
 ## ด่านที่ 1 สร้างฐานข้อมูลด้วย DBeaver (ไม่ต้องเขียนโค้ด SQL เอง)
@@ -109,6 +126,14 @@ INSERT INTO categories (name) VALUES ('งานด่วน'), ('งานธ�
 ```
 *(เช็กให้ชื่อฐานข้อมูล `node-jwt` ตรงกันทั้ง 3 ไฟล์ ได้แก่ `database/init.sql`, `backend/lib/db.js`, และ `docker-compose.yaml`)*
 
+**ส่งขึ้น Git (รันจากโฟลเดอร์หลัก `my-project`):**
+```powershell
+git checkout -b backend
+git add database/init.sql
+git commit -m "feat(db): add database schema and seed categories"
+git push -u origin backend
+```
+
 ---
 
 ## ด่านที่ 2 สร้างระบบ Backend (Node.js + Express)
@@ -120,9 +145,11 @@ mkdir backend
 cd backend
 mkdir lib, middleware, routes, uploads, tests
 npm init -y
-npm install express cors mysql2 bcrypt jsonwebtoken multer
+npm install express cors mysql2 bcryptjs jsonwebtoken multer
 npm install -D vitest supertest
 ```
+
+> **กันพลาดวันแข่ง (ข้อ 3.4.2.6)**: ถ้าเครื่องแข่งมี Template Node.js (`express`, `cors`, `dotenv`, `jsonwebtoken`, `multer`) มาให้แล้ว ให้ลงเพิ่มแค่ `mysql2`, `bcryptjs`, `vitest`, `supertest` ในช่วงเปิดเน็ต 2 ชม. แรก (ใช้ `bcryptjs` แทน `bcrypt` เพราะเป็น JS ล้วน ไม่ติดปัญหาคอมไพล์ C++ บน Windows หรือ Docker Alpine)
 
 เปิดไฟล์ `backend/package.json` แล้วแก้ส่วน `"scripts"` ให้มี 3 คำสั่งนี้:
 ```json
@@ -131,6 +158,13 @@ npm install -D vitest supertest
     "dev": "node index.js",
     "test": "vitest run"
   },
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add backend/package.json backend/package-lock.json
+git commit -m "chore(backend): init express project and install packages"
+git push
 ```
 
 ### 2.2 สร้างไฟล์ `backend/lib/db.js`
@@ -150,6 +184,13 @@ const db = mysql.createPool({
 
 // ส่งออกตัวเชื่อมฐานข้อมูลให้ไฟล์ Route อื่นนำไปเรียก db.query(...)
 module.exports = db
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add backend/lib/db.js
+git commit -m "feat(backend): add MariaDB connection pool"
+git push
 ```
 
 ### 2.3 สร้างไฟล์ `backend/middleware/auth.js`
@@ -186,13 +227,20 @@ function verifyToken(req, res, next) {
 module.exports = { verifyToken, JWT_SECRET }
 ```
 
+**ส่งขึ้น Git:**
+```powershell
+git add backend/middleware/auth.js
+git commit -m "feat(backend): add JWT verifyToken middleware"
+git push
+```
+
 ### 2.4 สร้างไฟล์ `backend/routes/auth.js`
 **หน้าที่**: API สำหรับสมัครสมาชิก (`register`), เข้าสู่ระบบ (`login`), และดึงข้อมูลผู้ใช้ (`profile`)
 ```js
 // โมดูลจัดการระบบสมาชิก: สมัครสมาชิก (register), เข้าสู่ระบบ (login), และดูข้อมูลโปรไฟล์ (profile)
 const express = require('express')
 const crypto = require('crypto')
-const bcrypt = require('bcrypt')
+const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const db = require('../lib/db')
 const { verifyToken, JWT_SECRET } = require('../middleware/auth')
@@ -293,6 +341,13 @@ router.get('/profile', verifyToken, (req, res) => {
 })
 
 module.exports = router
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add backend/routes/auth.js
+git commit -m "feat(backend): add register, login, and profile routes"
+git push
 ```
 
 ### 2.5 สร้างไฟล์ `backend/routes/items.js`
@@ -481,6 +536,13 @@ router.delete('/items/:id', verifyToken, async (req, res) => {
 module.exports = router
 ```
 
+**ส่งขึ้น Git:**
+```powershell
+git add backend/routes/items.js
+git commit -m "feat(backend): add categories and items CRUD upload routes"
+git push
+```
+
 ### 2.6 สร้างไฟล์ `backend/index.js`
 **หน้าที่**: ไฟล์หลักสำหรับเปิดเซิร์ฟเวอร์ Express บนพอร์ต `3000`
 ```js
@@ -518,12 +580,29 @@ if (require.main === module) {
 module.exports = app
 ```
 
+*(ถ้าวันแข่งโจทย์บังคับตั้งค่าผ่านไฟล์ `.env` ให้เพิ่ม `require('dotenv').config()` ที่บรรทัดแรกสุดของ `backend/index.js` เพื่อดึงค่าจาก `.env` เข้า `process.env` อัตโนมัติ)*
+
+**ส่งขึ้น Git:**
+```powershell
+git add backend/index.js
+git commit -m "feat(backend): add Express entrypoint and route mounting"
+git push
+```
+
 ### เช็กผลด่านที่ 2 (ต้องผ่านก่อนไปด่านที่ 3)
 ในโฟลเดอร์ `backend` พิมพ์:
 ```powershell
 npm start
 ```
 **ผลที่ต้องเห็น**: `Server running on http://localhost:3000` (เปิดหน้าต่าง Terminal นี้ทิ้งไว้เลยครับ)
+
+**ส่งขึ้น Git (จบด่านที่ 2 รวมกิ่ง `backend` เข้า `main` ก่อนเริ่ม Frontend):**
+```powershell
+# รวมเข้า main เพื่อไม่ให้โฟลเดอร์ backend หายตอนแยกไปทำกิ่ง frontend
+git checkout main
+git merge backend
+git push origin main
+```
 
 ---
 
@@ -537,10 +616,20 @@ npm create vue@latest frontend
 เมื่อระบบถามตัวเลือก ให้ตอบ: TypeScript `No`, JSX `No`, **Vue Router `Yes`**, **Pinia `Yes`**, Vitest `No`, End-to-End Testing `No` (หรือ `Playwright`), ESLint/Prettier `No`.
 *(ถ้าเจอ `create-vue` เวอร์ชันใหม่ ให้กด `Space` เลือก **`Router`** กับ **`Pinia`** แล้วกด `Enter`, หน้า `Select experimental features` กด `Enter` ข้ามได้เลย และถ้าถาม `Skip all example code and start with a blank Vue project?` ให้เลือก **`Yes`**)*
 
+> **กันพลาดวันแข่ง (ข้อ 3.4.2.5 / 3.4.2.7)**: เช็ก `node -v` ก่อนเริ่ม ถ้าเครื่องแข่งใช้ Node 18 หรือ 20 ให้ใช้ Template Vue.js ที่กรรมการเตรียมไว้ให้แล้ววางโค้ดใน `src/` ของเราทับแทน เพื่อไม่ให้ติด Error เวอร์ชัน Vite ใหม่ที่บังคับ Node 22+
+
 จากนั้นเข้าไปลงแพ็กเกจ:
 ```powershell
 cd frontend
 npm install
+```
+
+**ส่งขึ้น Git (รันจากโฟลเดอร์หลัก `my-project`):**
+```powershell
+git checkout -b frontend
+git add frontend/package.json frontend/package-lock.json frontend/vite.config.js
+git commit -m "chore(frontend): scaffold Vue 3 project with Router and Pinia"
+git push -u origin frontend
 ```
 
 ### 3.2 ปรับไฟล์เริ่มต้น 3 ไฟล์ให้สะอาด
@@ -568,6 +657,13 @@ import './assets/main.css'
 
 // ผูกแอป Vue เข้ากับแท็ก <div id="app"> ในไฟล์ index.html
 createApp(App).use(createPinia()).use(router).mount('#app')
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add frontend/index.html frontend/src/App.vue frontend/src/main.js
+git commit -m "chore(frontend): clean up entry files"
+git push
 ```
 
 ### 3.3 สร้าง/แก้ไข `frontend/src/assets/main.css`
@@ -613,6 +709,13 @@ body { margin: 0; background: #f1f5f9; color: #1e293b; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
 th { background: #f8fafc; }
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add frontend/src/assets/main.css
+git commit -m "style(frontend): add responsive base stylesheet"
+git push
 ```
 
 ### 3.4 สร้างไฟล์ `frontend/src/api.js`
@@ -666,6 +769,13 @@ export async function api(path, options = {}) {
 }
 ```
 
+**ส่งขึ้น Git:**
+```powershell
+git add frontend/src/api.js
+git commit -m "feat(frontend): add API helper with status error mapping"
+git push
+```
+
 ### 3.5 สร้างไฟล์ `frontend/src/stores/auth.js`
 **หน้าที่**: เก็บ Token และข้อมูลผู้ใช้ส่วนกลางด้วย Pinia + `localStorage`
 ```js
@@ -707,6 +817,13 @@ export const useAuthStore = defineStore('auth', () => {
 
   return { token, user, isAuthenticated, userRole, login, register, logout }
 })
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add frontend/src/stores/auth.js
+git commit -m "feat(frontend): add Pinia auth store"
+git push
 ```
 
 ### 3.6 แก้ไขไฟล์ `frontend/src/router/index.js`
@@ -765,6 +882,13 @@ router.beforeEach((to) => {
 })
 
 export default router
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add frontend/src/router/index.js
+git commit -m "feat(frontend): add role-based routes and navigation guard"
+git push
 ```
 
 ### 3.7 สร้างไฟล์ `frontend/src/views/LoginView.vue`
@@ -826,6 +950,13 @@ async function handleLogin() {
     </div>
   </div>
 </template>
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add frontend/src/views/LoginView.vue
+git commit -m "feat(frontend): add Login view"
+git push
 ```
 
 ### 3.8 สร้างไฟล์ `frontend/src/views/RegisterView.vue`
@@ -910,6 +1041,13 @@ async function handleRegister() {
     </div>
   </div>
 </template>
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add frontend/src/views/RegisterView.vue
+git commit -m "feat(frontend): add Register view with role selection"
+git push
 ```
 
 ### 3.9 สร้างไฟล์ `frontend/src/views/DashboardView.vue`
@@ -1151,6 +1289,13 @@ function handleLogout() {
 </template>
 ```
 
+**ส่งขึ้น Git:**
+```powershell
+git add frontend/src/views/DashboardView.vue
+git commit -m "feat(frontend): add Dashboard CRUD, filter, upload, and pagination"
+git push
+```
+
 ### เช็กผลด่านที่ 3 (ทดสอบหน้าเว็บจริง)
 ในโฟลเดอร์ `frontend` พิมพ์:
 ```powershell
@@ -1159,6 +1304,13 @@ npm run dev
 1. เปิดเบราว์เซอร์ไปที่ `http://localhost:5173`.
 2. สมัครสมาชิกให้ครบทั้ง 3 สิทธิ์ (`admin`, `user1`, `user2`).
 3. ลองล็อกอินแต่ละคนแล้วสังเกต URL ด้านบน (`/admin`, `/officer`, `/staff`) และปุ่มลบของ `user2` ที่ถูกซ่อนไว้.
+
+**ส่งขึ้น Git (จบด่านที่ 3 รวมกิ่ง `frontend` เข้า `main`):**
+```powershell
+git checkout main
+git merge frontend
+git push origin main
+```
 
 ---
 
@@ -1191,6 +1343,15 @@ describe('Unit Test: verifyToken', () => {
 })
 ```
 
+**ส่งขึ้น Git (รันจากโฟลเดอร์หลัก `my-project`):**
+```powershell
+git checkout backend
+git merge main
+git add backend/tests/unit.test.js
+git commit -m "test(backend): add JWT middleware unit tests"
+git push
+```
+
 ### 4.2 Integration Test (`backend/tests/integration.test.js`)
 ```js
 // Integration Test ใช้ Supertest จำลองยิงคำขอ HTTP เข้า Express app จริงเพื่อทดสอบการทำงานร่วมกันของ Route และ Middleware
@@ -1217,6 +1378,16 @@ describe('Integration Test: RESTful API', () => {
 ```
 
 **เช็กผล Test**: ในโฟลเดอร์ `backend` พิมพ์ `npm test` -> ต้องขึ้น `4 passed (4)`.
+
+**ส่งขึ้น Git:**
+```powershell
+git add backend/tests/integration.test.js
+git commit -m "test(backend): add API integration tests"
+git push
+git checkout main
+git merge backend
+git push origin main
+```
 
 ### 4.3 E2E Test (`frontend/tests/e2e.spec.js`)
 *(ต้องเปิด Backend ด้วย `cd backend` -> `npm start`, เปิด Frontend ด้วย `cd frontend` -> `npm run dev`, และสมัครผู้ใช้ `off01` รหัสผ่าน `1234` สิทธิ์ `user1` ไว้ก่อน)*
@@ -1258,6 +1429,18 @@ npx playwright install chromium
 npx playwright test
 ```
 
+**ส่งขึ้น Git:**
+```powershell
+git checkout frontend
+git merge main
+git add frontend/tests/e2e.spec.js frontend/package.json frontend/package-lock.json
+git commit -m "test(frontend): add Playwright E2E login and create tests"
+git push
+git checkout main
+git merge frontend
+git push origin main
+```
+
 ### 4.4 `backend/Dockerfile`
 *(เปลี่ยนเลขเวอร์ชัน Node ให้ตรงกับ Image ใน Central Registry วันแข่ง เช่น `node:18-alpine` หรือ `node:22-alpine`)*
 ```dockerfile
@@ -1277,6 +1460,14 @@ RUN mkdir -p uploads
 EXPOSE 3000
 # คำสั่งเริ่มต้นเมื่อสั่งเปิด Container
 CMD ["node", "index.js"]
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git checkout -b devops
+git add backend/Dockerfile
+git commit -m "feat(devops): add backend Dockerfile"
+git push -u origin devops
 ```
 
 ### 4.5 `docker-compose.yaml` (วางที่โฟลเดอร์หลัก `my-project`)
@@ -1308,6 +1499,13 @@ services:
       DB_NAME: node-jwt
     ports:
       - "3000:3000"
+```
+
+**ส่งขึ้น Git:**
+```powershell
+git add docker-compose.yaml
+git commit -m "feat(devops): add Docker Compose stack"
+git push
 ```
 
 ### 4.6 `.gitlab-ci.yml` (วางที่โฟลเดอร์หลัก `my-project` — ครบ 4 Stages)
@@ -1355,8 +1553,35 @@ deploy_app:
     - docker compose up -d --build
 ```
 
+**ส่งขึ้น Git:**
+```powershell
+git add .gitlab-ci.yml
+git commit -m "feat(devops): add 4-stage GitLab CI pipeline"
+git push
+```
+
 ### 4.7 Git Branch Strategy (เก็บคะแนนข้อ 4.6-18)
-แยกทำงาน 3 กิ่งตามหน้าที่ แล้วค่อย `merge` กลับเข้า `main` (แต่ละกิ่งทำตามลำดับ: `git checkout -b <กิ่ง>` -> `git add` -> `git commit` -> `git push -u origin <กิ่ง>`):
+แยกทำงาน 3 กิ่งตามหน้าที่ แล้วค่อย `merge` กลับเข้า `main` โดยตั้งชื่อ Commit ตามรูปแบบ `<type>(<scope>): <ทำอะไร>` (`feat` ฟีเจอร์ใหม่, `fix` แก้บั๊ก, `docs` เอกสาร, `test` เทส, `chore` คอนฟิก) และ **ห้าม commit `node_modules/` หรือ `.env` ขึ้น Git**
+
+| กิ่ง (Branch) | ไฟล์ที่ add | ตัวอย่างข้อความ `git commit -m` |
+| :--- | :--- | :--- |
+| `backend` | `database/init.sql` | `feat(db): add database schema and seed categories` |
+| `backend` | `backend/lib backend/middleware backend/routes backend/index.js backend/package*.json` | `feat(backend): add JWT auth and items CRUD API` |
+| `backend` | `backend/tests` | `test(backend): add unit and integration tests` |
+| `frontend` | `frontend/index.html frontend/src` | `feat(frontend): add Vue views, Pinia store, and router` |
+| `frontend` | `frontend/tests` | `test(frontend): add Playwright E2E login and create tests` |
+| `devops` | `backend/Dockerfile frontend/Dockerfile frontend/nginx.conf docker-compose.yaml .gitlab-ci.yml` | `feat(devops): add Docker setup and 4-stage GitLab CI` |
+| `main` (เอกสาร) | `README.md docs/diagrams` | `docs(design): add API docs and Draw.io diagrams` |
+
+**รวมกิ่ง `devops` ปิดท้ายเข้า `main` และตรวจกราฟประวัติ (PowerShell)**:
+```powershell
+git checkout main
+git merge devops
+git push origin main
+git branch -a
+git log --oneline --graph -n 10
+```
+
 - [ ] กิ่ง `backend`: `git add backend database`, commit `feat(backend): add API routes and database schema`
 - [ ] กิ่ง `frontend` (แยกจาก `main`): `git add frontend`, commit `feat(frontend): add Vue views, Pinia store, and router`
 - [ ] กิ่ง `devops` (แยกจาก `main`): `git add backend/Dockerfile docker-compose.yaml .gitlab-ci.yml`, commit `feat(devops): add Docker and GitLab CI pipeline`
@@ -1366,6 +1591,13 @@ deploy_app:
 - [ ] **`README.md` (ข้อ 4.4 = 5 คะแนน)** สรุป Endpoint, Method, ตัวอย่าง Response, Error Status Code, และวิธีป้องกันด้วย JWT.
 - [ ] **`docs/diagrams/4.1-flows-and-usecase.drawio` (ข้อ 4.1 = 5 คะแนน)** แผนภาพ Login Flow, Admin Flow, User1 Flow, User2 Flow, และ Usecase Diagram.
 - [ ] **`docs/diagrams/4.2-class-diagram.drawio` (ข้อ 4.2 = 1 คะแนน)** และ **`docs/diagrams/4.3-ui-wireframes.drawio` (ข้อ 4.3 = 5 คะแนน)** Class Diagram และ Wireframe หน้าจอทั้ง 5 หน้า.
+
+**ส่งขึ้น Git:**
+```powershell
+git add README.md docs/diagrams
+git commit -m "docs(design): add API docs and Draw.io diagrams"
+git push origin main
+```
 
 ---
 

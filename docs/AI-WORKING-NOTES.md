@@ -132,7 +132,7 @@
 ### Generated Thai PDF Documentation (`docs/pdf/`)
 - **Status**: `REDESIGNED (FLAT COVER + PASTEL PALETTE + ENLARGED TEXT), GENERATED & VISUALLY VERIFIED`
 - **Files**:
-  - `docs/pdf/EXAM-LITE-STUDY-GUIDE.pdf` (45 pages, 1,017,789 bytes) — combines Thai-commented `EXAM-LITE.md` (with expanded click-by-click DBeaver Foreign Key guide + SQL fallback) and `STUDY-EXPLAIN.md`.
+  - `docs/pdf/EXAM-LITE-STUDY-GUIDE.pdf` (52 pages, 1,132,316 bytes) — combines Thai-commented `EXAM-LITE.md` (with expanded click-by-click DBeaver Foreign Key guide + SQL fallback, 3 competition-day safeguards, `bcryptjs`, inline per-file Git checkpoints, and Git Commit/Branch table) and `STUDY-EXPLAIN.md`.
   - `docs/pdf/TASKOPS-SYSTEM-AND-API-DOC.pdf` (7 pages, 401,042 bytes) — combines `README.md`, `database/init.sql`, and summary of all 3 Draw.io files (11 tabs).
 - **Design Specs (single flat cover + restored pastel palette + enlarged typography)**:
   - Single flat solid `#1e3a8a` cover card (`.cover`, no `linear-gradient`, no bottom stripe) and flat solid `#0f172a` part banners (no left accent stripe), with running header/footer (`TaskOps — รายการที่ 58 DevOps (ส่วนที่ 4)` and `หน้า X / Y`).
@@ -140,8 +140,20 @@
   - Enlarged typography for reading: `15px` body, `26px` cover title, `18px` `h2`, `16px` `h3`, `13px` inline `code` / code cards / Terminal commands / tables, `buf.length > 15` tall-card pagination threshold, `13mm 11mm 14mm 11mm` A4 margins.
 - **Verification Evidence**:
   - PowerShell regex scan of `build-pdfs.mjs` returned `GRADIENT_CHECK_CLEAN` (zero `linear-gradient`).
-  - Visually inspected rendered `page_image` outputs via `read_file` for `EXAM-LITE-STUDY-GUIDE.pdf` (pages 1, 2, 3, and 7; `45` pages total) and `TASKOPS-SYSTEM-AND-API-DOC.pdf` (pages 1, 3, and 4; `7` pages total). Flat single-color cover, pastel pills/banners/code cards, enlarged readable body/code/Terminal text, and clean unclipped API tables verified.
-  - **Wording cleanup**: Removed all 11 occurrences of `ไม่ต้องติ๊ก` (6 in `EXAM-LITE.md`, 5 in `GUIDE.md`) so nullable columns simply omit `Not Null` (verified `ZERO_HITS` across `*.md` and `docs/*.md`, regenerated `EXAM-LITE-STUDY-GUIDE.pdf` at `1,017,789` bytes, and visually verified pages 2 and 3).
+  - Visually inspected rendered `page_image` outputs via `read_file` for `EXAM-LITE-STUDY-GUIDE.pdf` (pages 6, 7, 22, and 23; `52` pages total) and `TASKOPS-SYSTEM-AND-API-DOC.pdf` (pages 1, 3, and 4; `7` pages total). Flat single-color cover, pastel pills/banners/code cards, enlarged readable body/code/Terminal text, competition-day `bcryptjs` note, inline per-file Git Terminal blocks, and unclipped Git Commit/Branch table verified.
+  - **Wording cleanup**: Removed all 11 occurrences of `ไม่ต้องติ๊ก` (6 in `EXAM-LITE.md`, 5 in `GUIDE.md`) so nullable columns simply omit `Not Null` (verified `ZERO_HITS` across `*.md` and `docs/*.md`, regenerated `EXAM-LITE-STUDY-GUIDE.pdf`).
+
+### Competition-Day Safeguards (`bcryptjs`, Node/dotenv Notes) & Git Branch Guide
+- **Status**: `VERIFIED & READY TO COMMIT`
+- **Details**:
+  - Replaced native `bcrypt` with pure-JS `bcryptjs` in `backend/package.json`, `backend/package-lock.json`, `backend/routes/auth.js`, `EXAM-LITE.md` (`2.1`, `2.4`), and `GUIDE.md` so Windows and Docker Alpine builds never hit C++ compilation errors.
+  - Added 3 competition-day notes to `EXAM-LITE.md`: Section `2.1` (Node.js Template `3.4.2.6` + `bcryptjs`), Section `2.6` (`require('dotenv').config()` if `.env` is mandated), and Section `3.1` (`node -v` check vs Template Vue.js `3.4.2.7` when Node < 22).
+  - Expanded Section `4.7 Git Branch Strategy` in `EXAM-LITE.md` with Conventional Commit format, `.gitignore` safety reminder, file-group commit table, and final `devops` -> `main` merge/verification block.
+  - Added 26 inline per-file `git add` / `git commit` / `git push` checkpoints directly between every file section in `EXAM-LITE.md` (from `.gitignore` init through `1.6`, `2.1`–`2.6`, `3.1`–`3.9`, `4.1`–`4.6`, and `4.8`), including stage-end merges into `main` so `backend/` stays on disk when branching `frontend`.
+- **Verification Evidence**:
+  - `npm test --prefix backend`: 2 test files (`unit.test.js`, `integration.test.js`), **4/4 passed** (`810ms`, exit 0).
+  - `npm run build --prefix frontend`: `vite build` passed (exit 0, `28` modules in `145ms`, `1.80 kB` CSS / `112.88 kB` JS).
+  - `EXAM-LITE-STUDY-GUIDE.pdf` regenerated (`52` pages, `1,132,316` bytes) and visually checked on pages 6, 7, 22, and 23.
 
 ### Incident 5: DBeaver `node-jwt4` `errno: 150` When Saving `items`
 - **Status**: `DIAGNOSED (READ-ONLY CHECK; USER DB UNTOUCHED)`

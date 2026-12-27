@@ -193,7 +193,7 @@ CREATE TABLE IF NOT EXISTS `items` (
 mkdir backend
 cd backend
 npm init -y
-npm install express cors mysql2 bcrypt jsonwebtoken multer
+npm install express cors mysql2 bcryptjs jsonwebtoken multer
 npm install -D vitest supertest
 ```
 *(ไม่ต้องลง `uuid` เพราะใช้ `crypto.randomUUID()` ที่มากับ Node.js อยู่แล้ว)*
@@ -260,7 +260,7 @@ module.exports = { verifyToken, JWT_SECRET };
 ```js
 const express = require('express');
 const crypto = require('crypto');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../lib/db');
 const { verifyToken, JWT_SECRET } = require('../middleware/auth');
