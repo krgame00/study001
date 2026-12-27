@@ -115,3 +115,16 @@
 - **Status**: `VERIFIED RESOLVED`
 - **Root Cause**: Both `F:\Projects\antigravity\Lite\frontend\src\router\index.js` and `EXAM-LITE.md` defined `{ path: '/:pathMatch(.*)*', redirect: '/' }` without an explicit `{ path: '/' }` route. Route redirect runs before `router.beforeEach`, causing `/` to match `/:pathMatch(.*)*` and redirect to `/` infinitely so `<RouterView />` rendered blank.
 - **Resolution**: Added `{ path: '/', component: DashboardView, meta: { requiresAuth: true } }` before the catch-all redirect in both `F:\Projects\antigravity\Lite\frontend\src\router\index.js` and `EXAM-LITE.md`.
+
+### Short Version (EXAM-LITE) Promoted to `main`
+- **Status**: `VERIFIED & READY TO PUSH`
+- **Backup**: Created local backup branch `archive-full` pointing to the prior full version (`800e009`) before updating `main`.
+- **Cleanup & Updates**:
+  - Removed unused full-version and TypeScript-only files (`backend/server.js`, `frontend/src/views/NotFoundView.vue`, `frontend/env.d.ts`, `frontend/tsconfig*.json`, `frontend/vite.config.ts`, `frontend/test-results/`), and cleared sample upload binaries while keeping `backend/uploads/.gitkeep`.
+  - Replaced `backend/` source, tests (`unit.test.js`, `integration.test.js`), and `Dockerfile` (`node:22-alpine`) with the clean `EXAM-LITE` short version using consistent `node-jwt` DB naming (aligned with `database/init.sql` and `docker-compose.yaml`).
+  - Replaced `frontend/` with the clean JS `EXAM-LITE` short version (`vite.config.js`, `index.html`, `package.json`, `package-lock.json`, compact CSS, `STATUS_MESSAGES` in `api.js`, root route fix in `router/index.js`, unified create/edit form with `:key="form.id || 'new'"`, shared `login(page)` helper in `tests/e2e.spec.js`), keeping `frontend/Dockerfile` and `frontend/nginx.conf`.
+  - Synced `README.md` with the short-version API routes, `MariaDB / MySQL` setup, `npm run test:e2e`, `docs/diagrams/` (3 Draw.io files), `EXAM-LITE.md`, and `STUDY-EXPLAIN.md`.
+- **Verification Evidence**:
+  - `npm install` (frontend): removed 34 unused TypeScript packages, 0 vulnerabilities, lockfile synced for `npm ci`.
+  - `npm test --prefix backend`: 2 test files (`unit.test.js`, `integration.test.js`), **4/4 passed** (exit 0).
+  - `npm run build --prefix frontend`: `vite build` passed (exit 0, 28 modules transformed in 369ms).

@@ -1,6 +1,6 @@
-# Full-Stack Web Application (Vue 3 + Node.js + MySQL)
+# Full-Stack Web Application (Vue 3 + Node.js + MariaDB / MySQL)
 
-โปรเจกต์เว็บแอปพลิเคชันจัดการข้อมูล สำหรับเตรียมความพร้อมการแข่งขันทักษะวิชาชีพ รายการที่ 58 (ส่วนที่ 4: ซอฟต์แวร์และการประยุกต์)
+โปรเจกต์เว็บแอปพลิเคชันจัดการข้อมูลฉบับย่อ (EXAM-LITE) สำหรับการแข่งขันทักษะวิชาชีพ รายการที่ 58 (ส่วนที่ 4: ซอฟต์แวร์และการประยุกต์)
 
 ---
 
@@ -47,8 +47,16 @@ project-root/
 │   ├── nginx.conf               # Nginx Config รองรับ Vue Router History Mode
 │   ├── .dockerignore
 │   └── package.json
+├── docs/
+│   ├── AI-WORKING-NOTES.md      # บันทึกสถานะและผลการตรวจสอบ
+│   └── diagrams/
+│       ├── 4.1-flows-and-usecase.drawio  # Login/Admin/User1/User2 Flow + Usecase
+│       ├── 4.2-class-diagram.drawio      # Class Diagram (users, items, categories)
+│       └── 4.3-ui-wireframes.drawio      # UI Wireframe 5 หน้าจอ
 ├── docker-compose.yaml          # รัน MariaDB + Backend + Frontend พร้อมกัน
 ├── .gitlab-ci.yml               # GitLab CI/CD 4 Stages (build, test, push, deploy)
+├── EXAM-LITE.md                 # คู่มือซ้อมทำระบบฉบับย่อ
+├── STUDY-EXPLAIN.md             # คำอธิบายแนวคิดและแนวตอบคำถามกรรมการ
 └── README.md                    # เอกสารอธิบายระบบและ RESTful API
 ```
 
@@ -56,8 +64,8 @@ project-root/
 
 ## ขั้นตอนการติดตั้งและรันระบบ
 
-### 1. ฐานข้อมูล (MySQL)
-นำคำสั่งจาก `database/init.sql` ไปรันใน MySQL Workbench หรือ CLI:
+### 1. ฐานข้อมูล (MariaDB / MySQL)
+นำคำสั่งจาก `database/init.sql` ไปรันใน DBeaver หรือ CLI (ชื่อฐานข้อมูล `node-jwt`):
 ```bash
 mysql -u root -p < database/init.sql
 ```
@@ -74,8 +82,9 @@ npm test        # รัน Unit & Integration Tests (Vitest)
 ```bash
 cd frontend
 npm install
-npm run dev     # ทำงานที่ http://localhost:5173
-npm run build   # ตรวจสอบ Type และ Build สำหรับ Production
+npm run dev       # ทำงานที่ http://localhost:5173
+npm run build     # Build สำหรับ Production
+npm run test:e2e  # รัน E2E Test (Playwright; ต้องสมัคร off01/1234 และเปิดทั้ง 2 เซิร์ฟเวอร์ก่อน)
 ```
 
 ---
@@ -102,14 +111,12 @@ docker compose up -d --build
 | `POST` | `/api/register` | สมัครสมาชิกใหม่ | `{ "username": "...", "password": "...", "role": "admin" \| "user1" \| "user2" }` |
 | `POST` | `/api/login` | เข้าสู่ระบบและรับ Token | `{ "username": "...", "password": "..." }` |
 | `GET` | `/api/profile` | ดึงข้อมูลผู้ใช้งานปัจจุบัน | *(Bearer Token)* |
-| `GET` | `/api/users` | ดึงรายชื่อสมาชิกทั้งหมด (เฉพาะ `admin`) | *(Bearer Token)* |
 
 ### 2. หมวดหมู่และรายการข้อมูล (Categories & Items)
 
 | Method | Endpoint | รูปแบบข้อมูล | คำอธิบาย |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/categories` | JSON | ดึงรายชื่อหมวดหมู่ทั้งหมดสำหรับตัวกรอง |
-| `POST` | `/api/categories` | JSON | เพิ่มหมวดหมู่ใหม่ (เฉพาะ `admin`: `name`, `description`) |
 | `GET` | `/api/items` | Query Params | ค้นหาและดึงรายการ (`?search=...&category_id=...`) |
 | `POST` | `/api/items` | `multipart/form-data` | เพิ่มรายการใหม่พร้อมแนบไฟล์ (`title`, `description`, `category_id`, `file`) |
 | `PUT` | `/api/items/:id` | `multipart/form-data` | แก้ไขข้อมูลและไฟล์แนบ (`title`, `description`, `category_id`, `completed`, `file`) |
