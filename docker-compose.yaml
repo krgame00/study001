@@ -1,4 +1,6 @@
+# สั่งรันระบบทั้งหมด 3 ส่วน (ฐานข้อมูล MariaDB + Backend API + Frontend Nginx) ในคำสั่งเดียว
 services:
+  # 1. บริการฐานข้อมูล MariaDB
   db:
     image: mariadb:11
     restart: unless-stopped
@@ -8,15 +10,20 @@ services:
     ports:
       - "3306:3306"
     volumes:
+      # เก็บข้อมูลฐานข้อมูลถาวรแม้ปิดหรือสร้าง Container ใหม่
       - mariadb_data:/var/lib/mysql
+      # รันไฟล์ init.sql สร้าง 3 ตารางและข้อมูลเริ่มต้นให้อัตโนมัติในการเปิดครั้งแรก
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
+  # 2. บริการหลังบ้าน Node.js + Express API
   backend:
     build: ./backend
     restart: unless-stopped
+    # รอให้ Container db ถูกสร้างขึ้นก่อน
     depends_on:
       - db
     environment:
+      # เชื่อมต่อฐานข้อมูลผ่านชื่อ Service (db) ในเครือข่ายภายในของ Docker
       DB_HOST: db
       DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-1234}
@@ -25,14 +32,17 @@ services:
     ports:
       - "3000:3000"
     volumes:
+      # ผูกโฟลเดอร์ uploads กับเครื่องโฮสต์เพื่อไม่ให้ไฟล์แนบหายเมื่อรีสตาร์ต Container
       - ./backend/uploads:/app/uploads
 
+  # 3. บริการหน้าบ้าน Vue 3 (Build แล้วเสิร์ฟผ่าน Nginx)
   frontend:
     build: ./frontend
     restart: unless-stopped
     depends_on:
       - backend
     ports:
+      # เปิดหน้าเว็บที่ http://localhost:8080 (แมปไปพอร์ต 80 ของ Nginx ภายใน Container)
       - "8080:80"
 
 volumes:

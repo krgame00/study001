@@ -1,5 +1,5 @@
-# GitLab CI/CD Pipeline ครบ 4 ขั้นตอน: build -> test -> push -> deploy
-# สามารถปรับตัวแปร CI_REGISTRY และ URL ของ Registry ให้ตรงกับเครื่องเซิร์ฟเวอร์ในวันแข่งขันได้ทันที
+# GitLab CI/CD Pipeline ครบ 4 ขั้นตอนตามเกณฑ์แข่งขัน: build -> test -> push -> deploy
+# สามารถปรับตัวแปร CI_REGISTRY และชื่อ Image ให้ตรงกับ Registry ในวันแข่งขันได้ทันที
 
 stages:
   - build
@@ -8,9 +8,11 @@ stages:
   - deploy
 
 variables:
+  # ตั้งชื่อแท็ก Image ตามรหัส commit สั้น (CI_COMMIT_SHORT_SHA) เพื่อย้อนเวอร์ชันได้ง่าย
   IMAGE_BACKEND: "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
   IMAGE_FRONTEND: "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA"
 
+# ด่านที่ 1: ตรวจสอบว่า Frontend Build ผ่านโดยไม่พัง และส่งโฟลเดอร์ dist เป็น artifact
 build_frontend:
   stage: build
   image: node:22-alpine
@@ -23,6 +25,7 @@ build_frontend:
       - frontend/dist/
     expire_in: 1 hour
 
+# ด่านที่ 2: รันชุดทดสอบอัตโนมัติ (Unit + Integration Tests) ฝั่ง Backend ด้วย Vitest
 test_backend:
   stage: test
   image: node:22-alpine
@@ -31,6 +34,7 @@ test_backend:
     - npm ci
     - npm test
 
+# ด่านที่ 3: สร้าง Docker Image ทั้ง Backend และ Frontend แล้วส่งขึ้น Registry (เฉพาะ branch main)
 push_images:
   stage: push
   image: docker:27
@@ -45,6 +49,7 @@ push_images:
     - docker push "$IMAGE_BACKEND"
     - docker push "$IMAGE_FRONTEND"
 
+# ด่านที่ 4: สั่งอัปเดตและรันระบบจริงบนเซิร์ฟเวอร์ด้วย Docker Compose (เฉพาะ branch main)
 deploy_production:
   stage: deploy
   only:

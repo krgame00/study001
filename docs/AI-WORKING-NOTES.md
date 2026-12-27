@@ -128,3 +128,28 @@
   - `npm install` (frontend): removed 34 unused TypeScript packages, 0 vulnerabilities, lockfile synced for `npm ci`.
   - `npm test --prefix backend`: 2 test files (`unit.test.js`, `integration.test.js`), **4/4 passed** (exit 0).
   - `npm run build --prefix frontend`: `vite build` passed (exit 0, 28 modules transformed in 369ms).
+
+### Generated Thai PDF Documentation (`docs/pdf/`)
+- **Status**: `REDESIGNED (FLAT COVER + PASTEL PALETTE + ENLARGED TEXT), GENERATED & VISUALLY VERIFIED`
+- **Files**:
+  - `docs/pdf/EXAM-LITE-STUDY-GUIDE.pdf` (45 pages, 1,018,620 bytes) — combines Thai-commented `EXAM-LITE.md` (with expanded click-by-click DBeaver Foreign Key guide + SQL fallback) and `STUDY-EXPLAIN.md`.
+  - `docs/pdf/TASKOPS-SYSTEM-AND-API-DOC.pdf` (7 pages, 401,042 bytes) — combines `README.md`, `database/init.sql`, and summary of all 3 Draw.io files (11 tabs).
+- **Design Specs (single flat cover + restored pastel palette + enlarged typography)**:
+  - Single flat solid `#1e3a8a` cover card (`.cover`, no `linear-gradient`, no bottom stripe) and flat solid `#0f172a` part banners (no left accent stripe), with running header/footer (`TaskOps — รายการที่ 58 DevOps (ส่วนที่ 4)` and `หน้า X / Y`).
+  - Restored pastel palette: 6 pastel `.color-legend` pills (`#eef2ff`, `#eff6ff`, `#ecfdf5`, `#fffbeb`, `#fdf2f8`, `#dcfce7`), pastel `h2` stage banners with 6px colored left edges and translucent light `h2 code`, pastel `#eff6ff` blockquote, lavender `#eef2ff` inline `code`, pastel-tinted `.code-card` borders/bodies with vibrant headers, dark `#0f172a` terminal cards (`#4ade80` comments), green italic Thai comments (`#15803d`), safe YAML key matching, `ul.task-list`/`li.task-item` without doubled bullets, and solid `#1e3a8a` table headers with `#f1f5f9` zebra rows.
+  - Enlarged typography for reading: `15px` body, `26px` cover title, `18px` `h2`, `16px` `h3`, `13px` inline `code` / code cards / Terminal commands / tables, `buf.length > 15` tall-card pagination threshold, `13mm 11mm 14mm 11mm` A4 margins.
+- **Verification Evidence**:
+  - PowerShell regex scan of `build-pdfs.mjs` returned `GRADIENT_CHECK_CLEAN` (zero `linear-gradient`).
+  - Visually inspected rendered `page_image` outputs via `read_file` for `EXAM-LITE-STUDY-GUIDE.pdf` (pages 1 and 7; `45` pages total) and `TASKOPS-SYSTEM-AND-API-DOC.pdf` (pages 1, 3, and 4; `7` pages total). Flat single-color cover, pastel pills/banners/code cards, enlarged readable body/code/Terminal text, and clean unclipped API tables verified.
+
+### Incident 5: DBeaver `node-jwt4` `errno: 150` When Saving `items`
+- **Status**: `DIAGNOSED (READ-ONLY CHECK; USER DB UNTOUCHED)`
+- **Evidence**:
+  - `SHOW TABLES` in `node-jwt4` returned only `categories` (table `users` does not exist yet).
+  - `SHOW ENGINE INNODB STATUS` (`LATEST FOREIGN KEY ERROR`): `Create table 'node-jwt4'.'items' with foreign key 'fk_items_user' constraint failed. Referenced table 'node-jwt4'.'users' not found in the data dictionary.`
+- **Resolution Guidance**: Create and save (`Ctrl + S` > `Persist`) table `users` inside `node-jwt4` first, refresh `node-jwt4` (`F5`) to confirm both `categories` and `users` exist, then save `items`.
+
+### Thai Explanatory Code Comments (Full Codebase & `EXAM-LITE.md`)
+- **Status**: `COMPLETED & VERIFIED`
+- **Details**: Added concise plain-Thai explanatory comments across all 20 code/config files without changing runtime logic or selectors (7 Backend & Test files, 10 Frontend & E2E files, and 3 DevOps files: `backend/Dockerfile`, `docker-compose.yaml`, `.gitlab-ci.yml`). Synced all 20 code blocks inside `EXAM-LITE.md` (plus expanded click-by-click DBeaver Foreign Key guide and 2-line SQL fallback in Section `1.5`) and regenerated both PDFs.
+- **Verification Evidence**: `npm test --prefix backend` passed **4/4** (exit 0, 934ms) and `npm run build --prefix frontend` passed (`vite build`, exit 0, 28 modules in 181ms; exact same bundle sizes `1.80 kB` CSS / `112.88 kB` JS).

@@ -1,25 +1,39 @@
+/* ตั้งค่าพื้นฐานให้คำนวณขนาดกล่องรวมขอบ/padding และใช้ฟอนต์ระบบที่อ่านง่าย */
 * { box-sizing: border-box; font-family: system-ui, sans-serif; }
 body { margin: 0; background: #f1f5f9; color: #1e293b; }
+
+/* โครงสร้างหน้าหลัก กล่องเข้าสู่ระบบ/สมัคร และการ์ดเนื้อหา */
 .container { max-width: 1100px; width: 92%; margin: 20px auto; }
 .auth-box { max-width: 400px; width: 92%; margin: 60px auto; }
 .card { background: #fff; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px #0001; margin-bottom: 14px; }
+
+/* แถบสรุปสถิติ 3 ช่องและการจัดเรียงแบบยืดหยุ่น (Responsive) */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .stats .card { text-align: center; font-size: 14px; }
 .stats b { display: block; font-size: 22px; margin-top: 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .between { justify-content: space-between; }
+/* เมื่อจอกว้างไม่เกิน 640px (มือถือ) ให้เรียงฟอร์มและสถิติเป็นแนวตั้งเต็มความกว้าง */
 @media (max-width: 640px) { .row { flex-direction: column; align-items: stretch; } .stats { grid-template-columns: 1fr; } }
+
+/* ฟอร์มกรอกข้อมูลและปุ่มสีต่างๆ */
 .input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 10px; }
 .btn { padding: 8px 14px; border: none; border-radius: 6px; background: #0d6efd; color: #fff; font-weight: 600; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-red { background: #dc3545; } .btn-green { background: #198754; } .btn-gray { background: #6c757d; }
+
+/* กล่องข้อความแจ้งเตือน แถบแจ้งสิทธิ์ และป้ายสีสถานะ/หมวดหมู่ */
 .alert { padding: 10px 12px; border-radius: 6px; background: #f8d7da; color: #842029; margin-bottom: 12px; }
 .alert-ok { background: #d1e7dd; color: #0f5132; }
 .notice { padding: 10px 12px; border-radius: 6px; background: #eff6ff; color: #1e40af; margin-bottom: 12px; font-size: 13px; }
 .badge { padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
 .badge-cat { background: #e0f2fe; color: #0369a1; } .badge-done { background: #dcfce7; color: #166534; } .badge-wait { background: #fef3c7; color: #92400e; }
+
+/* ธีมสีแถบหัวเว็บแยกตามระดับสิทธิ์ผู้ใช้ */
 .role-admin { background: #1e293b; color: #fff; }
 .role-user1 { border-left: 5px solid #0d6efd; } .role-user2 { border-left: 5px solid #198754; }
+
+/* ตารางข้อมูลที่เลื่อนแนวนอนได้บนจอแคบ */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
