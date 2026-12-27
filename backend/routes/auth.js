@@ -1,7 +1,7 @@
 // โมดูลจัดการระบบสมาชิก: สมัครสมาชิก (register), เข้าสู่ระบบ (login), และดูข้อมูลโปรไฟล์ (profile)
 const express = require('express')
 const crypto = require('crypto')
-const bcrypt = require('bcrypt')
+const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const db = require('../lib/db')
 const { verifyToken, JWT_SECRET } = require('../middleware/auth')
