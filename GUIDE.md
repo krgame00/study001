@@ -84,7 +84,7 @@ project-root/
 2. คลิกขวาที่แท็บ Columns เลือก **Create New Column** เพิ่มทีละตัว:
    - **`id`**: Name ใส่ `id`, Type `INT`, ติ๊ก **Not Null**, ติ๊ก **Auto Increment**, กด **OK**
    - **`name`**: Name ใส่ `name`, Type `VARCHAR`, Length `100`, ติ๊ก **Not Null**, กด **OK**
-   - **`description`**: Name ใส่ `description`, Type `TEXT`, ไม่ต้องติ๊ก Not Null (ปล่อย NULL), กด **OK**
+   - **`description`**: Name ใส่ `description`, Type `TEXT` (ปล่อย NULL), กด **OK**
 3. **กำหนด Primary Key**: คลิกขวาที่คอลัมน์ `id` > เลือก **Create New Constraint** > เลือก **Primary Key** > กด **OK**
 4. กดปุ่ม **Save (Ctrl + S)** > กดปุ่ม **Persist**
 
@@ -96,7 +96,7 @@ project-root/
    - **`password`**: Name ใส่ `password`, Type `VARCHAR`, Length `255`, ติ๊ก **Not Null**, กด **OK**
    - **`role`**: Name ใส่ `role`, Type `VARCHAR`, Length `20`, ติ๊ก **Not Null**, Default value ใส่ `'user1'`, กด **OK**
    - **`registered`**: Name ใส่ `registered`, Type `DATETIME`, ติ๊ก **Not Null**, Default value ใส่ `CURRENT_TIMESTAMP`, กด **OK**
-   - **`last_login`**: Name ใส่ `last_login`, Type `DATETIME`, ไม่ต้องติ๊ก Not Null (ปล่อย NULL), กด **OK**
+   - **`last_login`**: Name ใส่ `last_login`, Type `DATETIME` (ปล่อย NULL), กด **OK**
 3. **กำหนด Primary Key**: คลิกขวาที่คอลัมน์ `id` > เลือก **Create New Constraint** > เลือก **Primary Key** > กด **OK**
 4. กดปุ่ม **Save (Ctrl + S)** > กดปุ่ม **Persist**
 
@@ -105,10 +105,10 @@ project-root/
 2. คลิกขวาที่แท็บ Columns เลือก **Create New Column** เพิ่มทีละตัว:
    - **`id`**: Name ใส่ `id`, Type `VARCHAR`, Length `36`, ติ๊ก **Not Null**, กด **OK**
    - **`user_id`**: Name ใส่ `user_id`, Type `VARCHAR`, Length `36`, ติ๊ก **Not Null**, กด **OK**
-   - **`category_id`**: Name ใส่ `category_id`, Type `INT`, ไม่ต้องติ๊ก Not Null, กด **OK**
+   - **`category_id`**: Name ใส่ `category_id`, Type `INT` (ปล่อย NULL), กด **OK**
    - **`title`**: Name ใส่ `title`, Type `VARCHAR`, Length `255`, ติ๊ก **Not Null**, กด **OK**
-   - **`description`**: Name ใส่ `description`, Type `TEXT`, ปล่อย Length ว่าง, ไม่ต้องติ๊ก Not Null, กด **OK**
-   - **`file_path`**: Name ใส่ `file_path`, Type `VARCHAR`, Length `255`, ไม่ต้องติ๊ก Not Null, กด **OK**
+   - **`description`**: Name ใส่ `description`, Type `TEXT`, ปล่อย Length ว่าง, กด **OK**
+   - **`file_path`**: Name ใส่ `file_path`, Type `VARCHAR`, Length `255`, กด **OK**
    - **`completed`**: Name ใส่ `completed`, Type `TINYINT`, Default value ใส่ `0`, กด **OK**
    - **`created_at`**: Name ใส่ `created_at`, Type `DATETIME`, Default value ใส่ `CURRENT_TIMESTAMP`, กด **OK**
 3. **กำหนด Primary Key**: คลิกขวาที่คอลัมน์ `id` > เลือก **Create New Constraint** > เลือก **Primary Key** > กด **OK**

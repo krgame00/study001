@@ -43,7 +43,7 @@ code .
 3. คลิกขวาในตารางว่างของแท็บ **Columns** > เลือก **Create New Column** เพิ่มทีละคอลัมน์ (กด OK หลังจบแต่ละตัว):
    - **ตัวที่ 1**: Name `id`, Type `INT`, ติ๊ก **Not Null**, ติ๊ก **Auto Increment**
    - **ตัวที่ 2**: Name `name`, Type `VARCHAR`, Length `100`, ติ๊ก **Not Null**
-   - **ตัวที่ 3**: Name `description`, Type `TEXT`, ไม่ต้องติ๊ก Not Null
+   - **ตัวที่ 3**: Name `description`, Type `TEXT`
 4. คลิกขวาที่แถว `id` > เลือก **Create New Constraint** > เลือก **Primary Key** > กด **OK**.
 5. กด **Save (`Ctrl + S`)** ด้านล่างขวา > กดปุ่ม **Persist**.
 
@@ -55,7 +55,7 @@ code .
    - **`password`**: Type `VARCHAR`, Length `255`, ติ๊ก **Not Null**
    - **`role`**: Type `VARCHAR`, Length `20`, ติ๊ก **Not Null**, Default Value ใส่ `'user1'`
    - **`registered`**: Type `DATETIME`, ติ๊ก **Not Null**, Default Value ใส่ `CURRENT_TIMESTAMP`
-   - **`last_login`**: Type `DATETIME`, ไม่ต้องติ๊ก Not Null (ปล่อย NULL)
+   - **`last_login`**: Type `DATETIME` (ปล่อย NULL)
 3. คลิกขวาที่แถว `id` > **Create New Constraint** > **Primary Key** > **OK**.
 4. กด **Save (`Ctrl + S`)** > กด **Persist**.
 
@@ -64,10 +64,10 @@ code .
 2. คลิกขวาเพิ่มคอลัมน์ทีละตัว:
    - **`id`**: Type `VARCHAR`, Length `36`, ติ๊ก **Not Null**
    - **`user_id`**: Type `VARCHAR`, Length `36`, ติ๊ก **Not Null**
-   - **`category_id`**: Type `INT`, **ไม่ต้องติ๊ก Not Null** (สำคัญมาก เพราะเผื่อผู้ใช้ไม่เลือกหมวดหมู่)
+   - **`category_id`**: Type `INT` (ปล่อย NULL ได้ เผื่อผู้ใช้ไม่เลือกหมวดหมู่)
    - **`title`**: Type `VARCHAR`, Length `255`, ติ๊ก **Not Null**
-   - **`description`**: Type `TEXT`, ไม่ต้องติ๊ก Not Null
-   - **`file_path`**: Type `VARCHAR`, Length `255`, ไม่ต้องติ๊ก Not Null
+   - **`description`**: Type `TEXT`
+   - **`file_path`**: Type `VARCHAR`, Length `255`
    - **`completed`**: Type `TINYINT`, Default Value ใส่ `0`
    - **`created_at`**: Type `DATETIME`, Default Value ใส่ `CURRENT_TIMESTAMP`
 3. คลิกขวาที่แถว `id` > **Create New Constraint** > **Primary Key** > **OK**.
@@ -535,7 +535,7 @@ npm start
 npm create vue@latest frontend
 ```
 เมื่อระบบถามตัวเลือก ให้ตอบ: TypeScript `No`, JSX `No`, **Vue Router `Yes`**, **Pinia `Yes`**, Vitest `No`, End-to-End Testing `No` (หรือ `Playwright`), ESLint/Prettier `No`.
-*(ถ้าเจอ `create-vue` เวอร์ชันใหม่ ให้กด `Space` เลือก **`Router`** กับ **`Pinia`** แล้วกด `Enter`, หน้า `Select experimental features` กด `Enter` ข้ามได้เลยไม่ต้องติ๊กอะไร และถ้าถาม `Skip all example code and start with a blank Vue project?` ให้เลือก **`Yes`**)*
+*(ถ้าเจอ `create-vue` เวอร์ชันใหม่ ให้กด `Space` เลือก **`Router`** กับ **`Pinia`** แล้วกด `Enter`, หน้า `Select experimental features` กด `Enter` ข้ามได้เลย และถ้าถาม `Skip all example code and start with a blank Vue project?` ให้เลือก **`Yes`**)*
 
 จากนั้นเข้าไปลงแพ็กเกจ:
 ```powershell
