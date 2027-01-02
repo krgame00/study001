@@ -132,7 +132,7 @@
 ### Generated Thai PDF Documentation (`docs/pdf/`)
 - **Status**: `REDESIGNED (FLAT COVER + PASTEL PALETTE + ENLARGED TEXT), GENERATED & VISUALLY VERIFIED`
 - **Files**:
-  - `docs/pdf/EXAM-LITE-STUDY-GUIDE.pdf` (51 pages, 965,587 bytes) — combines Thai-commented `EXAM-LITE.md` (with expanded click-by-click DBeaver Foreign Key guide + SQL fallback, 3 competition-day safeguards, `bcryptjs`, inline per-file Git checkpoints, and Git Commit/Branch table) and `STUDY-EXPLAIN.md`.
+  - `docs/pdf/EXAM-LITE-STUDY-GUIDE.pdf` (51 pages, 965,618 bytes) — combines Thai-commented `EXAM-LITE.md` (with expanded click-by-click DBeaver Foreign Key guide + SQL fallback, 3 competition-day safeguards, `bcryptjs`, CSS named colors, inline per-file Git checkpoints, and Git Commit/Branch table) and `STUDY-EXPLAIN.md`.
   - `docs/pdf/TASKOPS-SYSTEM-AND-API-DOC.pdf` (7 pages, 313,204 bytes) — combines `README.md`, `database/init.sql`, and summary of all 3 Draw.io files (11 tabs).
   - `docs/pdf/EXAM-LITE.pdf` (45 pages, 2,054,031 bytes) — updated user-supplied print edition with latest `EXAM-LITE` content (`bcryptjs`, competition-day notes, and per-file Git checkpoints).
 - **Design Specs (single flat cover + restored pastel palette + enlarged typography)**:
@@ -142,7 +142,15 @@
   - Code font switched from `Cascadia Code` to `'Consolas', 'Cascadia Mono', 'Courier New', monospace` with `font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0, "dlig" 0;` so `!==`, `===`, `=>`, `<!--`, and `-->` render as literal ASCII characters instead of merged symbols (`≢`, `≡`, `⇒`).
 - **Verification Evidence**:
   - PowerShell regex scan of `build-pdfs.mjs` returned `GRADIENT_CHECK_CLEAN` (zero `linear-gradient`).
-  - Visually inspected rendered `page_image` outputs via `read_file` for `EXAM-LITE-STUDY-GUIDE.pdf` (pages 12, 13, 25, and 26 at `medium` resolution; `51` pages total) and `TASKOPS-SYSTEM-AND-API-DOC.pdf` (page 1; `7` pages total). Confirmed literal `===`, `!==`, `=>`, `<!--`, and `-->` render cleanly with zero merged ligature glyphs.
+  - Visually inspected rendered `page_image` outputs via `read_file` for `EXAM-LITE-STUDY-GUIDE.pdf` (pages 12, 13, 20, 21, 25, and 26; `51` pages total) and `TASKOPS-SYSTEM-AND-API-DOC.pdf` (page 1; `7` pages total). Confirmed literal `===`, `!==`, `=>`, `<!--`, and `-->` render cleanly with zero merged ligature glyphs and CSS named colors render cleanly in Section `3.3`.
+
+### CSS Named Colors Refactor (No Hex Codes to Memorize)
+- **Status**: `VERIFIED & READY TO COMMIT`
+- **Details**: Replaced all hex color codes in `frontend/src/assets/main.css`, `frontend/src/views/DashboardView.vue` (`color: gray`), and matching Sections `3.3` and `3.9` of `EXAM-LITE.md` with standard CSS named colors (`whitesmoke`, `darkslategray`, `white`, `lightgray`, `silver`, `royalblue`, `crimson`, `seagreen`, `gray`, `mistyrose`, `darkred`, `honeydew`, `darkgreen`, `aliceblue`, `navy`, `lightcyan`, `lightgreen`, `wheat`, `brown`).
+- **Verification Evidence**:
+  - PowerShell regex scan of `frontend/src/assets/main.css` and `frontend/src/views/*.vue` for `#[0-9a-fA-F]{3,6}` returned `ZERO_HEX_HITS`.
+  - `npm run build --prefix frontend`: `vite build` passed (exit 0, `28` modules in `277ms`, `1.80 kB` CSS / `112.87 kB` JS).
+  - `EXAM-LITE-STUDY-GUIDE.pdf` regenerated (`51` pages, `965,618` bytes) and visually checked on pages 20 and 21.
   - **Wording cleanup**: Removed all 11 occurrences of `ไม่ต้องติ๊ก` (6 in `EXAM-LITE.md`, 5 in `GUIDE.md`) so nullable columns simply omit `Not Null` (verified `ZERO_HITS` across `*.md` and `docs/*.md`, regenerated `EXAM-LITE-STUDY-GUIDE.pdf`).
 
 ### Competition-Day Safeguards (`bcryptjs`, Node/dotenv Notes) & Git Branch Guide

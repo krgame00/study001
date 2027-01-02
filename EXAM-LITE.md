@@ -671,12 +671,12 @@ git push
 ```css
 /* ตั้งค่าพื้นฐานให้คำนวณขนาดกล่องรวมขอบ/padding และใช้ฟอนต์ระบบที่อ่านง่าย */
 * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-body { margin: 0; background: #f1f5f9; color: #1e293b; }
+body { margin: 0; background: whitesmoke; color: darkslategray; }
 
 /* โครงสร้างหน้าหลัก กล่องเข้าสู่ระบบ/สมัคร และการ์ดเนื้อหา */
 .container { max-width: 1100px; width: 92%; margin: 20px auto; }
 .auth-box { max-width: 400px; width: 92%; margin: 60px auto; }
-.card { background: #fff; padding: 18px; border-radius: 10px; border: 1px solid #e2e8f0; box-shadow: 0 2px 8px #0001; margin-bottom: 14px; }
+.card { background: white; padding: 18px; border-radius: 10px; border: 1px solid lightgray; margin-bottom: 14px; }
 
 /* แถบสรุปสถิติ 3 ช่องและการจัดเรียงแบบยืดหยุ่น (Responsive) */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -688,27 +688,27 @@ body { margin: 0; background: #f1f5f9; color: #1e293b; }
 @media (max-width: 640px) { .row { flex-direction: column; align-items: stretch; } .stats { grid-template-columns: 1fr; } }
 
 /* ฟอร์มกรอกข้อมูลและปุ่มสีต่างๆ */
-.input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 10px; }
-.btn { padding: 8px 14px; border: none; border-radius: 6px; background: #0d6efd; color: #fff; font-weight: 600; cursor: pointer; }
+.input { width: 100%; padding: 8px 10px; border: 1px solid silver; border-radius: 6px; margin-bottom: 10px; }
+.btn { padding: 8px 14px; border: none; border-radius: 6px; background: royalblue; color: white; font-weight: 600; cursor: pointer; }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-red { background: #dc3545; } .btn-green { background: #198754; } .btn-gray { background: #6c757d; }
+.btn-red { background: crimson; } .btn-green { background: seagreen; } .btn-gray { background: gray; }
 
 /* กล่องข้อความแจ้งเตือน แถบแจ้งสิทธิ์ และป้ายสีสถานะ/หมวดหมู่ */
-.alert { padding: 10px 12px; border-radius: 6px; background: #f8d7da; color: #842029; margin-bottom: 12px; }
-.alert-ok { background: #d1e7dd; color: #0f5132; }
-.notice { padding: 10px 12px; border-radius: 6px; background: #eff6ff; color: #1e40af; margin-bottom: 12px; font-size: 13px; }
+.alert { padding: 10px 12px; border-radius: 6px; background: mistyrose; color: darkred; margin-bottom: 12px; }
+.alert-ok { background: honeydew; color: darkgreen; border: 1px solid seagreen; }
+.notice { padding: 10px 12px; border-radius: 6px; background: aliceblue; color: navy; border: 1px solid royalblue; margin-bottom: 12px; font-size: 13px; }
 .badge { padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
-.badge-cat { background: #e0f2fe; color: #0369a1; } .badge-done { background: #dcfce7; color: #166534; } .badge-wait { background: #fef3c7; color: #92400e; }
+.badge-cat { background: lightcyan; color: navy; } .badge-done { background: lightgreen; color: darkgreen; } .badge-wait { background: wheat; color: brown; }
 
 /* ธีมสีแถบหัวเว็บแยกตามระดับสิทธิ์ผู้ใช้ */
-.role-admin { background: #1e293b; color: #fff; }
-.role-user1 { border-left: 5px solid #0d6efd; } .role-user2 { border-left: 5px solid #198754; }
+.role-admin { background: navy; color: white; }
+.role-user1 { border-left: 5px solid royalblue; } .role-user2 { border-left: 5px solid seagreen; }
 
 /* ตารางข้อมูลที่เลื่อนแนวนอนได้บนจอแคบ */
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 9px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 14px; }
-th { background: #f8fafc; }
+th, td { padding: 9px; border-bottom: 1px solid lightgray; text-align: left; font-size: 14px; }
+th { background: whitesmoke; }
 ```
 
 **ส่งขึ้น Git:**
@@ -1254,13 +1254,13 @@ function handleLogout() {
           <tbody>
             <!-- แสดงข้อความแจ้งเมื่อไม่มีรายการที่ตรงเงื่อนไข -->
             <tr v-if="pagedItems.length === 0">
-              <td colspan="6" style="text-align: center; color: #64748b">ไม่พบข้อมูลรายการ</td>
+              <td colspan="6" style="text-align: center; color: gray">ไม่พบข้อมูลรายการ</td>
             </tr>
             <!-- วนลูปแสดงรายการงานในหน้าปัจจุบัน -->
             <tr v-for="item in pagedItems" :key="item.id">
               <td><span class="badge" :class="item.completed ? 'badge-done' : 'badge-wait'">{{ item.completed ? 'เสร็จสิ้น' : 'รอดำเนินการ' }}</span></td>
               <td><span v-if="item.category_name" class="badge badge-cat">{{ item.category_name }}</span><span v-else>-</span></td>
-              <td><strong>{{ item.title }}</strong><br /><small style="color: #64748b">{{ item.description }}</small></td>
+              <td><strong>{{ item.title }}</strong><br /><small style="color: gray">{{ item.description }}</small></td>
               <td><a v-if="item.file_path" :href="`http://localhost:3000${item.file_path}`" target="_blank">เปิดไฟล์</a><span v-else>-</span></td>
               <td>{{ item.owner_name }}</td>
               <td>
@@ -1269,7 +1269,7 @@ function handleLogout() {
                   <button class="btn btn-gray" @click="startEdit(item)">แก้ไข</button>
                   <button v-if="profile?.role !== 'user2'" class="btn btn-red" @click="handleDelete(item)">ลบ</button>
                 </template>
-                <span v-else style="color: #64748b">ดูได้อย่างเดียว</span>
+                <span v-else style="color: gray">ดูได้อย่างเดียว</span>
               </td>
             </tr>
           </tbody>
