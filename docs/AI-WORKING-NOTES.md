@@ -177,11 +177,11 @@
 - **Details**: Added concise plain-Thai explanatory comments across all 20 code/config files without changing runtime logic or selectors (7 Backend & Test files, 10 Frontend & E2E files, and 3 DevOps files: `backend/Dockerfile`, `docker-compose.yaml`, `.gitlab-ci.yml`). Synced all 20 code blocks inside `EXAM-LITE.md` (plus expanded click-by-click DBeaver Foreign Key guide and 2-line SQL fallback in Section `1.5`) and regenerated both PDFs.
 - **Verification Evidence**: `npm test --prefix backend` passed **4/4** (exit 0, 934ms) and `npm run build --prefix frontend` passed (`vite build`, exit 0, 28 modules in 181ms; exact same bundle sizes `1.80 kB` CSS / `112.88 kB` JS).
 
-### Ultra-Lite Safe 25+ Guide (`EXAM-ULTRA-LITE.md` & `docs/pdf/EXAM-ULTRA-LITE.pdf`)
+### Ultra-Lite Safe 25+ Guide (`EXAM-ULTRA-LITE.md` & `docs/pdf/`)
 - **Status**: `VERIFIED 24/24 & GENERATED (EXISTING REPO FILES UNTOUCHED)`
 - **Details**:
   - Based on the official competition site check (`https://kisaragiz.site/neaft/`, With-IoT rubric Part 4 = 50 pts), built a standalone 14-file (`401` total lines including blanks) Ultra-Lite app in scratch (`scratch/ultra-lite-test`) cutting file upload (`-3`), pagination (`-1`), and automated tests (`-2`) while closing 5 judge traps (role-scoped `GET /items` & `?search=`, 4-arg JSON error handler for `{bad json`, backend `403` on `user2` delete, `novalidate` client-side checks, and offline error handling).
   - Real test caught stale green `.alert-ok` banner staying visible beside the red offline error banner in `DashboardView.vue`; fixed by setting `ok.value = ''` inside `load()` `catch` (zero added lines, stays `88` lines).
-  - Created standalone `EXAM-ULTRA-LITE.md` and print-ready `docs/pdf/EXAM-ULTRA-LITE.pdf` (flat solid `#1e3a8a` cover, pastel palette, enlarged text, ligatures disabled) without touching `backend/`, `frontend/`, `EXAM-LITE.md`, or existing PDFs.
+  - Created standalone `EXAM-ULTRA-LITE.md`, preserved our generated pastel PDF at `docs/pdf/EXAM-ULTRA-LITE-STUDY-GUIDE.pdf` (26 pages, 613,179 bytes, flat solid `#1e3a8a` cover, pastel palette, enlarged text, ligatures disabled), and added the user-supplied print edition at `docs/pdf/EXAM-ULTRA-LITE.pdf` (30 pages, 1,498,227 bytes) without touching `backend/`, `frontend/`, `EXAM-LITE.md`, or existing PDFs.
 - **Verification Evidence**:
   - Isolated MariaDB (`node-jwt-ultra-test`, dropped after run) + Express (`PORT=3100`) + Vite build/preview (`4173`) + headless Playwright Chromium passed **24/24** assertions (`12` API checks, `8` UI checks including 0 overflow at `1280x800`/`768x1024`/`375x812` and offline recovery, `0` uncaught page errors).
