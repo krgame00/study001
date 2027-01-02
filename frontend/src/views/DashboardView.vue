@@ -199,13 +199,13 @@ function handleLogout() {
           <tbody>
             <!-- แสดงข้อความแจ้งเมื่อไม่มีรายการที่ตรงเงื่อนไข -->
             <tr v-if="pagedItems.length === 0">
-              <td colspan="6" style="text-align: center; color: #64748b">ไม่พบข้อมูลรายการ</td>
+              <td colspan="6" style="text-align: center; color: gray">ไม่พบข้อมูลรายการ</td>
             </tr>
             <!-- วนลูปแสดงรายการงานในหน้าปัจจุบัน -->
             <tr v-for="item in pagedItems" :key="item.id">
               <td><span class="badge" :class="item.completed ? 'badge-done' : 'badge-wait'">{{ item.completed ? 'เสร็จสิ้น' : 'รอดำเนินการ' }}</span></td>
               <td><span v-if="item.category_name" class="badge badge-cat">{{ item.category_name }}</span><span v-else>-</span></td>
-              <td><strong>{{ item.title }}</strong><br /><small style="color: #64748b">{{ item.description }}</small></td>
+              <td><strong>{{ item.title }}</strong><br /><small style="color: gray">{{ item.description }}</small></td>
               <td><a v-if="item.file_path" :href="`http://localhost:3000${item.file_path}`" target="_blank">เปิดไฟล์</a><span v-else>-</span></td>
               <td>{{ item.owner_name }}</td>
               <td>
@@ -214,7 +214,7 @@ function handleLogout() {
                   <button class="btn btn-gray" @click="startEdit(item)">แก้ไข</button>
                   <button v-if="profile?.role !== 'user2'" class="btn btn-red" @click="handleDelete(item)">ลบ</button>
                 </template>
-                <span v-else style="color: #64748b">ดูได้อย่างเดียว</span>
+                <span v-else style="color: gray">ดูได้อย่างเดียว</span>
               </td>
             </tr>
           </tbody>
