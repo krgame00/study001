@@ -1,6 +1,6 @@
 # คู่มือสูตรสั้นสุด 25+ คะแนน (`EXAM-ULTRA-LITE.md`)
 
-> สูตรคัดเฉพาะโค้ดที่ **สั้นที่สุด (14 ไฟล์ รวม 401 บรรทัด)** และ **ทดสอบรันจริงผ่านครบ 24 ด่าน** แล้ว (MariaDB + API + Vite Build + Playwright Chromium) โดยออกแบบสำหรับเกณฑ์ **กรณีมี IoT ส่วนที่ 4 (50 คะแนน)** เพื่อเก็บเป้า **43 / 50 คะแนน** อย่างปลอดภัยแม้โดนหักเผื่อไว้ 15 คะแนนก็ยังเกิน 25 คะแนนครับ
+> สูตรคัดเฉพาะโค้ดที่ **สั้นและอ่านง่าย (14 ไฟล์ รวม 502 บรรทัด แบบ `if / else` ไม่ใช้ท่าลัด)** และ **ทดสอบรันจริงผ่านครบ 24 ข้อ** แล้ว (MariaDB + API + Vite Build + Playwright Chromium) โดยออกแบบสำหรับเกณฑ์ **กรณีมี IoT ส่วนที่ 4 (50 คะแนน)** เพื่อเก็บเป้า **43 / 50 คะแนน** อย่างปลอดภัยแม้โดนหักเผื่อไว้ 15 คะแนนก็ยังเกิน 25 คะแนนครับ *(ฉบับบีบย่อ 401 บรรทัดเดิมยังเก็บไว้ครบในประวัติ Git commit `5734c14` และ `947d327`)*
 
 ---
 
@@ -12,9 +12,9 @@
 | **4.2 ฐานข้อมูล + Class Diagram** | 3 ตาราง (14 คอลัมน์) + FK 2 เส้น + Class Diagram | **5 / 5** | ไม่มีคอลัมน์ส่วนเกิน |
 | **4.3 ออกแบบหน้าจอ (Draw.io)** | Wireframe 5 หน้าจอ | **5 / 5** | ตรงกับหน้า Login/Register/3 สิทธิ์ |
 | **4.4 ออกแบบ RESTful API (`README.md`)** | ตาราง Endpoint + JSON + Error 401/403/404 | **5 / 5** | คัดลอกจากด่านที่ 4 ได้เลย |
-| **4.5 Back-end API (6 ไฟล์ / 161 บรรทัด)** | Auth JWT + CRUD JSON + กรองสิทธิ์ + คอมเมนต์ครบ 4 Method | **9 / 10** | ตัดเฉพาะอัปโหลดไฟล์ (-1) |
-| **4.6 Front-end + Dockerfile + Git (8 ไฟล์ / 240 บรรทัด)** | Login/Register/Dashboard + Validate + Offline Error + Dockerfile + Git ทีม | **14 / 20** | ตัดไฟล์แนบ (-2), แบ่งหน้า (-1), เทสอัตโนมัติ (-2), ความสมบูรณ์รวมเผื่อหัก (-1) |
-| **รวมคะแนนเป้าหมาย** | **14 ไฟล์ 401 บรรทัด** | **43 / 50** | เผื่อแต้มกันชนไว้ **+18 คะแนน** เหนือเป้า 25 |
+| **4.5 Back-end API (6 ไฟล์ / 197 บรรทัด)** | Auth JWT + CRUD JSON + กรองสิทธิ์ + คอมเมนต์ครบ 4 Method | **9 / 10** | ตัดเฉพาะอัปโหลดไฟล์ (-1) |
+| **4.6 Front-end + Dockerfile + Git (8 ไฟล์ / 305 บรรทัด)** | Login/Register/Dashboard + Validate + Offline Error + Dockerfile + Git ทีม | **14 / 20** | ตัดไฟล์แนบ (-2), แบ่งหน้า (-1), เทสอัตโนมัติ (-2), ความสมบูรณ์รวมเผื่อหัก (-1) |
+| **รวมคะแนนเป้าหมาย** | **14 ไฟล์ 502 บรรทัด** | **43 / 50** | เผื่อแต้มกันชนไว้ **+18 คะแนน** เหนือเป้า 25 |
 
 ### 3 กลุ่มที่ตัดทิ้งและ 5 กับดักกรรมการที่ปิดครบแล้ว
 
@@ -37,7 +37,7 @@
 | Back-end | `backend/middleware/auth.js` | 16 | ด่านตรวจ JWT Token (`verifyToken`) |
 | Back-end | `backend/index.js` | 22 | Express + CORS + 404/Error JSON |
 | Back-end | `backend/routes/auth.js` | 46 | สมัครสมาชิก (`bcryptjs`), ล็อกอิน (JWT), โปรไฟล์ |
-| Back-end | `backend/routes/items.js` | 63 | หมวดหมู่ + CRUD + ค้นหาตามสิทธิ์ |
+| Back-end | `backend/routes/items.js` | 99 | หมวดหมู่ + CRUD + ค้นหาตามสิทธิ์ (`if / else`) |
 | Front-end | `frontend/src/App.vue` | 4 | กรอบวาง `<RouterView />` |
 | Front-end | `frontend/src/main.js` | 6 | เริ่มแอป Vue + โหลด Router และ CSS (ไม่ใช้ Pinia) |
 | Front-end | `frontend/src/api.js` | 14 | Helper เรียก API + แนบ Token + ดัก Offline |
@@ -45,8 +45,8 @@
 | Front-end | `frontend/src/router/index.js` | 31 | เส้นทาง `/login`, `/register`, `/admin`, `/officer`, `/staff`, `/` |
 | Front-end | `frontend/src/views/LoginView.vue` | 36 | หน้าเข้าสู่ระบบ + Validate ก่อนยิง API |
 | Front-end | `frontend/src/views/RegisterView.vue` | 45 | หน้าสมัครสมาชิกเลือก 3 สิทธิ์ |
-| Front-end | `frontend/src/views/DashboardView.vue` | 88 | ฟอร์มเพิ่ม/แก้, ค้นหา, ตาราง และยืนยันลบ |
-| **รวม** | **14 ไฟล์** | **401** | **ไม่มีไฟล์ไหนเกิน 88 บรรทัด** |
+| Front-end | `frontend/src/views/DashboardView.vue` | 153 | ฟอร์มเพิ่ม/แก้, ค้นหา, ตาราง และยืนยันลบ (`if / else`) |
+| **รวม** | **14 ไฟล์** | **502** | **13 ไฟล์ไม่เกิน 99 บรรทัด (`DashboardView` แบบ `if / else` 153 บรรทัด)** |
 
 ---
 
@@ -175,7 +175,7 @@ git push -u origin backend
 
 ---
 
-## ด่านที่ 2 Back-end (6 ไฟล์ รวม 161 บรรทัด)
+## ด่านที่ 2 Back-end (6 ไฟล์ รวม 197 บรรทัด)
 
 ### 2.1 ตั้งค่าแพ็กเกจ Backend
 รันคำสั่งในโฟลเดอร์ `backend`:
@@ -292,8 +292,8 @@ git commit -m "feat(backend): add register, login, and profile routes"
 git push
 ```
 
-### 2.5 สร้างไฟล์ `backend/routes/items.js` (63 บรรทัด)
-หน้าที่: ดึงหมวดหมู่และทำ CRUD รายการงานครบ 4 Method (`GET`, `POST`, `PUT`, `DELETE`) พร้อมกรองสิทธิ์ `user_id` กันข้อมูลรั่ว บล็อก `user2` ลบด้วย `403` และใส่ `NOW()` ให้ `created_at` เสมอ
+### 2.5 สร้างไฟล์ `backend/routes/items.js` (99 บรรทัด)
+หน้าที่: ดึงหมวดหมู่และทำ CRUD รายการงานครบ 4 Method (`GET`, `POST`, `PUT`, `DELETE`) ด้วยรูปแบบ `if (req.user.role !== 'admin')` ที่จำง่ายเหมือนกันทุกเส้น กันข้อมูลรั่ว บล็อก `user2` ลบด้วย `403` และใส่ `NOW()` ให้ `created_at` เสมอ
 ```js
 const express = require('express')
 const crypto = require('crypto')
@@ -301,60 +301,96 @@ const db = require('../lib/db')
 const { verifyToken } = require('../middleware/auth')
 
 const router = express.Router()
-const ok = (res, message, data = null, code = 200) => res.status(code).json({ status: 'success', message, data })
-const fail = (res, code, message) => res.status(code).json({ status: 'error', message, data: null })
 
 // GET /api/categories | ดึงหมวดหมู่ทั้งหมด | Header: Authorization Bearer
 router.get('/categories', verifyToken, async (req, res) => {
-  try { ok(res, 'ดึงข้อมูลหมวดหมู่สำเร็จ', (await db.query('SELECT * FROM categories ORDER BY id'))[0]) }
-  catch { fail(res, 500, 'ดึงข้อมูลไม่สำเร็จ') }
+  try {
+    const [rows] = await db.query('SELECT * FROM categories ORDER BY id')
+    res.json({ status: 'success', message: 'ดึงข้อมูลหมวดหมู่สำเร็จ', data: rows })
+  } catch {
+    res.status(500).json({ status: 'error', message: 'ดึงข้อมูลไม่สำเร็จ', data: null })
+  }
 })
 
 // GET /api/items | ดึงและค้นหารายการตามสิทธิ์ | Query: ?search=คำค้นหา
 router.get('/items', verifyToken, async (req, res) => {
-  const isAdmin = req.user.role === 'admin'
-  const kw = `%${(req.query.search || '').trim()}%`
-  const sql = `SELECT i.*, u.username AS owner_name, c.name AS category_name FROM items i
-    LEFT JOIN users u ON i.user_id = u.id LEFT JOIN categories c ON i.category_id = c.id
-    WHERE (i.title LIKE ? OR i.description LIKE ?) ${isAdmin ? '' : 'AND i.user_id = ?'} ORDER BY i.created_at DESC`
-  try { ok(res, 'ดึงข้อมูลรายการสำเร็จ', (await db.query(sql, isAdmin ? [kw, kw] : [kw, kw, req.user.userId]))[0]) }
-  catch { fail(res, 500, 'ดึงข้อมูลไม่สำเร็จ') }
+  const kw = '%' + (req.query.search || '').trim() + '%'
+  let sql = 'SELECT i.*, u.username AS owner_name, c.name AS category_name FROM items i LEFT JOIN users u ON i.user_id = u.id LEFT JOIN categories c ON i.category_id = c.id WHERE (i.title LIKE ? OR i.description LIKE ?)'
+  const params = [kw, kw]
+  if (req.user.role !== 'admin') {
+    sql += ' AND i.user_id = ?'
+    params.push(req.user.userId)
+  }
+  sql += ' ORDER BY i.created_at DESC'
+  try {
+    const [rows] = await db.query(sql, params)
+    res.json({ status: 'success', message: 'ดึงข้อมูลรายการสำเร็จ', data: rows })
+  } catch {
+    res.status(500).json({ status: 'error', message: 'ดึงข้อมูลไม่สำเร็จ', data: null })
+  }
 })
 
 // POST /api/items | เพิ่มรายการใหม่ | Body: { title, description, category_id }
 router.post('/items', verifyToken, async (req, res) => {
   const { title, description, category_id } = req.body || {}
-  if (!title?.trim()) return fail(res, 400, 'กรุณากรอกหัวข้อ')
+  if (!title || !title.trim()) {
+    return res.status(400).json({ status: 'error', message: 'กรุณากรอกหัวข้อ', data: null })
+  }
   const id = crypto.randomUUID()
   try {
-    await db.query('INSERT INTO items (id, user_id, category_id, title, description, created_at) VALUES (?, ?, ?, ?, ?, NOW())',
-      [id, req.user.userId, category_id || null, title.trim(), description || ''])
-    ok(res, 'บันทึกข้อมูลสำเร็จ', { id }, 201)
-  } catch { fail(res, 500, 'เพิ่มรายการไม่สำเร็จ') }
+    await db.query(
+      'INSERT INTO items (id, user_id, category_id, title, description, created_at) VALUES (?, ?, ?, ?, ?, NOW())',
+      [id, req.user.userId, category_id || null, title.trim(), description || '']
+    )
+    res.status(201).json({ status: 'success', message: 'บันทึกข้อมูลสำเร็จ', data: { id } })
+  } catch {
+    res.status(500).json({ status: 'error', message: 'เพิ่มรายการไม่สำเร็จ', data: null })
+  }
 })
 
 // PUT /api/items/:id | แก้ไขรายการ | Path: id | Body: { title, description, category_id }
 router.put('/items/:id', verifyToken, async (req, res) => {
   const { title, description, category_id } = req.body || {}
-  if (!title?.trim()) return fail(res, 400, 'กรุณากรอกหัวข้อ')
-  const isAdmin = req.user.role === 'admin'
-  const params = isAdmin ? [title.trim(), description || '', category_id || null, req.params.id]
-    : [title.trim(), description || '', category_id || null, req.params.id, req.user.userId]
+  if (!title || !title.trim()) {
+    return res.status(400).json({ status: 'error', message: 'กรุณากรอกหัวข้อ', data: null })
+  }
+  let sql = 'UPDATE items SET title = ?, description = ?, category_id = ? WHERE id = ?'
+  const params = [title.trim(), description || '', category_id || null, req.params.id]
+  if (req.user.role !== 'admin') {
+    sql += ' AND user_id = ?'
+    params.push(req.user.userId)
+  }
   try {
-    const [r] = await db.query(`UPDATE items SET title=?, description=?, category_id=? WHERE id=? ${isAdmin ? '' : 'AND user_id=?'}`, params)
-    return r.affectedRows ? ok(res, 'อัปเดตสำเร็จ') : fail(res, 404, 'ไม่พบรายการหรือไม่มีสิทธิ์')
-  } catch { fail(res, 500, 'แก้ไขรายการไม่สำเร็จ') }
+    const [result] = await db.query(sql, params)
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ status: 'error', message: 'ไม่พบรายการหรือไม่มีสิทธิ์', data: null })
+    }
+    res.json({ status: 'success', message: 'อัปเดตสำเร็จ', data: null })
+  } catch {
+    res.status(500).json({ status: 'error', message: 'แก้ไขรายการไม่สำเร็จ', data: null })
+  }
 })
 
 // DELETE /api/items/:id | ลบรายการ (user2 ห้ามลบ) | Path: id
 router.delete('/items/:id', verifyToken, async (req, res) => {
-  if (req.user.role === 'user2') return fail(res, 403, 'สิทธิ์ user2 ห้ามลบข้อมูล')
-  const isAdmin = req.user.role === 'admin'
-  const params = isAdmin ? [req.params.id] : [req.params.id, req.user.userId]
+  if (req.user.role === 'user2') {
+    return res.status(403).json({ status: 'error', message: 'สิทธิ์ user2 ห้ามลบข้อมูล', data: null })
+  }
+  let sql = 'DELETE FROM items WHERE id = ?'
+  const params = [req.params.id]
+  if (req.user.role !== 'admin') {
+    sql += ' AND user_id = ?'
+    params.push(req.user.userId)
+  }
   try {
-    const [r] = await db.query(`DELETE FROM items WHERE id=? ${isAdmin ? '' : 'AND user_id=?'}`, params)
-    return r.affectedRows ? ok(res, 'ลบรายการสำเร็จ') : fail(res, 404, 'ไม่พบรายการหรือไม่มีสิทธิ์')
-  } catch { fail(res, 500, 'ลบรายการไม่สำเร็จ') }
+    const [result] = await db.query(sql, params)
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ status: 'error', message: 'ไม่พบรายการหรือไม่มีสิทธิ์', data: null })
+    }
+    res.json({ status: 'success', message: 'ลบรายการสำเร็จ', data: null })
+  } catch {
+    res.status(500).json({ status: 'error', message: 'ลบรายการไม่สำเร็จ', data: null })
+  }
 })
 
 module.exports = router
@@ -430,7 +466,7 @@ git push origin main
 
 ---
 
-## ด่านที่ 3 Front-end (8 ไฟล์ รวม 240 บรรทัด)
+## ด่านที่ 3 Front-end (8 ไฟล์ รวม 305 บรรทัด)
 
 ### 3.1 สร้างโปรเจกต์ Vue 3 (เลือกเฉพาะ Router ไม่ใช้ Pinia)
 ตรวจเวอร์ชัน Node ก่อนเสมอ:
@@ -685,8 +721,14 @@ git commit -m "feat(frontend): add register view with role selector"
 git push
 ```
 
-### 3.9 สร้างไฟล์ `frontend/src/views/DashboardView.vue` (88 บรรทัด)
-หน้าที่: หน้าหลักใช้ร่วมกันทั้ง 3 สิทธิ์ มีฟอร์มเพิ่ม/แก้ไข, ค้นหา, ตาราง 4 คอลัมน์, ซ่อนปุ่มลบของ `user2`, ยืนยันก่อนลบ และล้างป้ายเขียวเก่าเมื่อโหลดพลาด
+### 3.9 สร้างไฟล์ `frontend/src/views/DashboardView.vue` (153 บรรทัด)
+หน้าที่: หน้าหลักใช้ร่วมกันทั้ง 3 สิทธิ์ เขียนแบบแยกตัวแปร `ref` และ `if / else` ตรงไปตรงมาไม่มีท่าลัด มีฟอร์มเพิ่ม/แก้ไข, ค้นหา, ตาราง 4 คอลัมน์, ซ่อนปุ่มลบของ `user2`, ยืนยันก่อนลบ และล้างป้ายเขียวเก่าเมื่อโหลดพลาด
+
+> **ลำดับพิมพ์และรันเช็ก 3 รอบ (ไม่ต้องท่องทีเดียวทั้งหน้า)**
+> - **รอบที่ 1 แสดงผลก่อน (~25 บรรทัด)**: พิมพ์แถบหัวเว็บ ตาราง `v-for="item in items"` ฟังก์ชัน `load()` และ `logout()` แล้วเปิดเบราว์เซอร์ดูให้ขึ้นตารางก่อน
+> - **รอบที่ 2 เติมเพิ่มและลบ**: วางฟอร์ม 3 ช่อง (`title`, `catId`, `desc`) เชื่อม `POST /items` และใส่ปุ่มลบเชื่อม `DELETE /items/` พร้อม `confirm()`
+> - **รอบที่ 3 เติมแก้ไขและค้นหา**: เติมตัวแปร `editId` เพิ่ม `if (editId.value)` สำหรับ `PUT` ใน `save()` และเติมช่อง `search` หน้าตาราง
+
 ```vue
 <script setup>
 import { ref, onMounted } from 'vue'
@@ -694,66 +736,131 @@ import { useRouter } from 'vue-router'
 import { api } from '../api'
 
 const router = useRouter()
-const empty = () => ({ id: null, title: '', description: '', category_id: '' })
-const user = ref({}), cats = ref([]), items = ref([]), form = ref(empty())
-const search = ref(''), ok = ref(''), err = ref('')
+const user = ref({})
+const cats = ref([])
+const items = ref([])
 
+const editId = ref('')
+const title = ref('')
+const desc = ref('')
+const catId = ref('')
+const search = ref('')
+const msg = ref('')
+const err = ref('')
+
+// ล้างค่าในฟอร์มหลังบันทึกหรือกดยกเลิก
+function clearForm() {
+  editId.value = ''
+  title.value = ''
+  desc.value = ''
+  catId.value = ''
+}
+
+// 1. โหลดและค้นหารายการ
 async function load() {
   err.value = ''
   try {
-    const q = search.value.trim() ? `?search=${encodeURIComponent(search.value.trim())}` : ''
-    items.value = (await api(`/items${q}`)).data
-  } catch (e) { ok.value = ''; err.value = e.message }
+    const res = await api('/items?search=' + search.value.trim())
+    items.value = res.data
+  } catch (e) {
+    msg.value = ''
+    err.value = e.message
+  }
 }
+
+// 2. กดปุ่มแก้ไข เอาค่าเดิมลงช่องกรอก
+function edit(item) {
+  editId.value = item.id
+  title.value = item.title
+  desc.value = item.description || ''
+  catId.value = item.category_id || ''
+}
+
+// 3. กดปุ่มบันทึก มี editId คือแก้ไข ไม่มีคือเพิ่มใหม่
+async function save() {
+  msg.value = ''
+  err.value = ''
+  if (!title.value.trim()) {
+    err.value = 'กรุณากรอกหัวข้อ'
+    return
+  }
+  const body = { title: title.value, description: desc.value, category_id: catId.value }
+  try {
+    let res
+    if (editId.value) {
+      res = await api('/items/' + editId.value, { method: 'PUT', body })
+    } else {
+      res = await api('/items', { method: 'POST', body })
+    }
+    msg.value = res.message
+    clearForm()
+    await load()
+  } catch (e) {
+    err.value = e.message
+  }
+}
+
+// 4. กดปุ่มลบ ถามยืนยันก่อนลบ
+async function del(item) {
+  if (!confirm('ยืนยันการลบ "' + item.title + '"?')) return
+  msg.value = ''
+  err.value = ''
+  try {
+    const res = await api('/items/' + item.id, { method: 'DELETE' })
+    msg.value = res.message
+    await load()
+  } catch (e) {
+    err.value = e.message
+  }
+}
+
+// 5. กดออกจากระบบ
+function logout() {
+  localStorage.clear()
+  router.push('/login')
+}
+
 onMounted(async () => {
   try {
     user.value = (await api('/profile')).data
     cats.value = (await api('/categories')).data
     await load()
-  } catch (e) { err.value = e.message }
+  } catch (e) {
+    err.value = e.message
+  }
 })
-function edit(i) {
-  form.value = { id: i.id, title: i.title, description: i.description || '', category_id: i.category_id || '' }
-}
-async function save() {
-  ok.value = ''; err.value = ''
-  if (!form.value.title.trim()) { err.value = 'กรุณากรอกหัวข้อ'; return }
-  try {
-    const { id, ...body } = form.value
-    ok.value = (await api(id ? `/items/${id}` : '/items', { method: id ? 'PUT' : 'POST', body })).message
-    form.value = empty(); await load()
-  } catch (e) { err.value = e.message }
-}
-async function del(i) {
-  if (!confirm(`ยืนยันการลบ "${i.title}"?`)) return
-  ok.value = ''; err.value = ''
-  try { ok.value = (await api(`/items/${i.id}`, { method: 'DELETE' })).message; await load() }
-  catch (e) { err.value = e.message }
-}
-function logout() { localStorage.clear(); router.push('/login') }
 </script>
 
 <template>
   <div class="container">
+    <!-- กล่อง 1 หัวเว็บ -->
     <div class="card row between" :class="'role-' + (user.role || 'user1')">
-      <b>{{ user.role?.toUpperCase() }} | {{ user.username }}</b>
+      <b>{{ user.role }} | {{ user.username }}</b>
       <button class="btn btn-red" @click="logout">ออกจากระบบ</button>
     </div>
-    <div v-if="ok" class="alert alert-ok">{{ ok }}</div>
+
+    <!-- กล่อง 2 แจ้งเตือน -->
+    <div v-if="msg" class="alert alert-ok">{{ msg }}</div>
     <div v-if="err" class="alert">{{ err }}</div>
-    <form class="card row" novalidate @submit.prevent="save">
-      <input v-model="form.title" class="input" placeholder="หัวข้อ *" style="flex: 2; margin: 0" />
-      <select v-model="form.category_id" class="input" style="flex: 1; margin: 0">
+
+    <!-- กล่อง 3 ฟอร์มเพิ่มและแก้ไข -->
+    <form class="card" novalidate @submit.prevent="save">
+      <input v-model="title" class="input" placeholder="หัวข้อ *" />
+      <select v-model="catId" class="input">
         <option value="">-- หมวดหมู่ --</option>
         <option v-for="c in cats" :key="c.id" :value="c.id">{{ c.name }}</option>
       </select>
-      <input v-model="form.description" class="input" placeholder="รายละเอียด" style="flex: 2; margin: 0" />
-      <button type="submit" class="btn btn-green">{{ form.id ? 'อัปเดต' : 'บันทึก' }}</button>
-      <button v-if="form.id" type="button" class="btn btn-gray" @click="form = empty()">ยกเลิก</button>
+      <input v-model="desc" class="input" placeholder="รายละเอียด" />
+      <div class="row">
+        <button type="submit" class="btn btn-green">{{ editId ? 'อัปเดต' : 'บันทึก' }}</button>
+        <button v-if="editId" type="button" class="btn btn-gray" @click="clearForm">ยกเลิก</button>
+      </div>
     </form>
+
+    <!-- กล่อง 4 ค้นหาและตาราง -->
     <div class="card">
-      <div class="row" style="margin-bottom: 10px">
-        <input v-model="search" class="input" placeholder="ค้นหา..." style="flex: 1; margin: 0" @keyup.enter="load" />
+      <div class="row">
+        <input v-model="search" class="input" placeholder="ค้นหา..." @keyup.enter="load" />
         <button class="btn btn-gray" @click="load">ค้นหา</button>
       </div>
       <div class="table-wrap">
@@ -761,13 +868,13 @@ function logout() { localStorage.clear(); router.push('/login') }
           <thead><tr><th>หมวดหมู่</th><th>หัวข้อ</th><th>เจ้าของ</th><th>จัดการ</th></tr></thead>
           <tbody>
             <tr v-if="!items.length"><td colspan="4" style="text-align: center; color: gray">ไม่พบข้อมูล</td></tr>
-            <tr v-for="i in items" :key="i.id">
-              <td>{{ i.category_name || '-' }}</td>
-              <td><b>{{ i.title }}</b><br /><small style="color: gray">{{ i.description }}</small></td>
-              <td>{{ i.owner_name }}</td>
+            <tr v-for="item in items" :key="item.id">
+              <td>{{ item.category_name || '-' }}</td>
+              <td><b>{{ item.title }}</b><br /><small style="color: gray">{{ item.description }}</small></td>
+              <td>{{ item.owner_name }}</td>
               <td>
-                <button class="btn btn-gray" @click="edit(i)">แก้ไข</button>
-                <button v-if="user.role !== 'user2'" class="btn btn-red" @click="del(i)">ลบ</button>
+                <button class="btn btn-gray" @click="edit(item)">แก้ไข</button>
+                <button v-if="user.role !== 'user2'" class="btn btn-red" @click="del(item)">ลบ</button>
               </td>
             </tr>
           </tbody>
@@ -854,3 +961,36 @@ git shortlog -sn --all
 - [ ] **บล็อก `user2` ลบจริง**: ใช้ Token ของ `staff01` ยิง `DELETE /api/items/:id` ต้องได้ `403`.
 - [ ] **ปิด Backend หน้าไม่ขาว**: ปิด `node index.js` แล้วกดค้นหาบนหน้าเว็บ ต้องขึ้นกล่องแดง `ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้` โดยไม่มีป้ายเขียวค้าง.
 - [ ] **Responsive 3 ขนาด**: เปิด DevTools Device Toolbar ทดสอบ `1280x800`, `768x1024` และ `375x812` ต้องไม่มีแถบเลื่อนแนวนอนล้นจอ.
+
+---
+
+## ผลทดสอบจริงครบ 24 ข้อที่ผ่านแล้ว
+
+ทดสอบแบบแยกสภาพแวดล้อมทั้งหมดด้วย MariaDB ชั่วคราว (`node-jwt-ultra-test`), Express พอร์ต `3100` และ Vite Preview พอร์ต `4173` โดยไม่กระทบฐานข้อมูลหรือโปรเจกต์หลัก ผลผ่านครบ **24 / 24 ข้อ** ในรอบเดียว:
+
+| ข้อ | หมวด | รายการที่ทดสอบ | ผลลัพธ์ |
+| :---: | :--- | :--- | :---: |
+| 1 | Setup | สร้างฐานข้อมูลชั่วคราว 3 ตารางตรงตาม `database/init.sql` (`registered` ไม่มี default) | PASS |
+| 2 | Setup | เปิดเซิร์ฟเวอร์ Express (`node index.js`) บนพอร์ตแยก `3100` | PASS |
+| 3 | API 1 | สมัครสมาชิก 3 สิทธิ์ (`admin01`, `off01`, `staff01`) ได้ `201` และเก็บรหัสผ่านเป็น `bcrypt` hash | PASS |
+| 4 | API 2 | สมัครชื่อซ้ำไม่สนตัวพิมพ์ (`ADMIN01`) ได้ `409` และข้อมูลไม่ครบได้ `400` | PASS |
+| 5 | API 3 | ยิง JSON พัง `{bad json` ได้ `400` JSON ไม่มี `<html` และไม่หลุด Stack Trace | PASS |
+| 6 | API 4 | เรียกเส้นทางที่ไม่มีจริง `GET /api/nope` ได้ `404` JSON | PASS |
+| 7 | API 5 | ไม่แนบ Token หรือ Token ปลอมเรียก `GET /api/items` ได้ `401` JSON | PASS |
+| 8 | API 6 | ล็อกอินรหัสผ่านผิดได้ `401` JSON และไม่คืน Token | PASS |
+| 9 | API 7 | ล็อกอินถูกทั้ง 3 บัญชีได้ `200` และ JWT มี `userId`, `username`, `role`, `exp` ครบ | PASS |
+| 10 | API 8 | `GET /api/categories` ส่งกลับครบ 3 หมวดหมู่ | PASS |
+| 11 | API 9 | `POST /api/items` หัวข้อว่างได้ `400` และสร้างข้อมูลครบ 3 แถวลงฐานข้อมูลจริง | PASS |
+| 12 | API 10 | `GET /api/items` และ `?search=` แยกสิทธิ์ตาม `user_id` (admin เห็น 3, off01 เห็น 1, ค้นหาของ admin ได้ 0) | PASS |
+| 13 | API 11 | `PUT /api/items/:id` เจ้าของแก้ได้ `200`, แก้ของคนอื่นได้ `404`, admin แก้ของ `staff01` ได้ `200` | PASS |
+| 14 | API 12 | `DELETE /api/items/:id` บล็อก `user2` ได้ `403`, คนอื่นได้ `404`, ลบซ้ำได้ `404`, เจ้าของ/admin ได้ `200` | PASS |
+| 15 | Build | `vite build` ด้วย `VITE_API_URL=http://localhost:3100/api` สำเร็จ | PASS |
+| 16 | Build | เปิด `vite preview` บนพอร์ต `4173` สำเร็จ | PASS |
+| 17 | UI 1 | เปิด `/` เด้งเข้า `/login` สะอาดไม่วนลูป | PASS |
+| 18 | UI 2 | กดส่งฟอร์มว่าง `/login` และผิดกฎ `/register` แสดง error โดยยิง `0` Network Request | PASS |
+| 19 | UI 3 | สมัคร `uiadm`, `uioff`, `uistf` ผ่านหน้า `/register` แสดงป้ายเขียว `.alert-ok` | PASS |
+| 20 | UI 4 | ล็อกอินรหัสผิดแสดงข้อความภาษาไทยจาก Backend จริง | PASS |
+| 21 | UI 5 | Flow `uioff` (`/officer`, กันข้าม `/admin`, validate `0` req, เพิ่ม, แก้ไข, ค้นหา, ยกเลิกลบ และยืนยันลบ) | PASS |
+| 22 | UI 6 | Flow `uistf` (`/staff`, เห็นเฉพาะงานตนเอง, เพิ่มงานได้ และมีปุ่มลบ `0` ปุ่ม) | PASS |
+| 23 | UI 7 | Flow `uiadm` (`/admin`, เห็นและแก้งาน `uistf` ได้ และไม่ล้นแนวนอนทั้ง `1280x800`, `768x1024`, `375x812`) | PASS |
+| 24 | UI 8 | ปิด Backend แล้วกดค้นหาแสดงข้อความไทยไม่หน้าขาว ไม่มีป้ายเขียวค้าง และ `0` uncaught page error | PASS |
